@@ -31,14 +31,18 @@ Every modeling choice and its reason.
 | 2026-12-22 | Solar uses the Miramar location | ResStock used the Miramar weather station for the sample home, so both are in the same area. |
 | 2026-12-22 | PVWatts' first hour is midnight to 1 a.m. on January 1, Pacific Standard Time | On 190 clear days, the middle of the sunlight lands within about 10 minutes of true solar noon. Any other reading would be off by about an hour. |
 | 2026-12-22 | Solar days keep their calendar date and use a typical weather year | The sun's path depends on the date. The typical year is not 2018 or 2026, so cloudy days do not line up with the home's use. This is a limit of version 1. |
+| 2026-12-22 | Bills run by calendar month | Real billing cycles start on different days for each customer. Calendar months also line up with SDG&E's 2026 price changes, which all fall on the first of a month. |
+| 2026-12-22 | Each bill line is rounded to the cent, then added up. kWh are not rounded | Bills show each line in dollars and cents. SDG&E's exact rounding steps are not published in the schedule. |
+| 2026-12-22 | The home gets the Coastal, gas heat baseline allowance: 9.0 kWh a day in summer and 9.2 in winter | ResStock puts the home in state climate zone 7, the coastal zone. SDG&E describes its Miramar weather station as on the line between Coastal and Inland. Using Inland would lower the yearly TOU-DR1 bill by about $44. |
+| 2026-12-22 | The 5.78% City of San Diego franchise fee is added to the whole bill | Both schedules apply it to the monthly billings of customers inside the city, and the sample home is in the city. A home outside the city would not pay it. |
+| 2026-12-22 | The Base Services Charge is the only fixed charge | SDG&E's current schedules list no other daily charge or minimum bill for this kind of customer. |
+| 2026-12-22 | The California Climate Credit ($49.36, twice a year) is left out | Homes can get it on either rate, so it does not change any comparison. Real bills would be lower by that amount. |
+| 2026-12-22 | Small state and local taxes are left out | They are not in SDG&E's rate schedules. |
 
 ## Still to decide
 
 | Topic | Phase |
 |---|---|
-| Baseline allowance for the home (climate zone, heating type) | 2 |
-| City of San Diego franchise fee: apply it or not, and the current percentage | 2 |
-| Which charges are fixed | 2 |
 | Non-bypassable charges on SDG&E's own net billing sheet | 3 |
 | Netting interval | 3 |
 | Battery size, losses and rule | 5 |

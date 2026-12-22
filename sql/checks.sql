@@ -88,6 +88,27 @@ solar_matched AS (
      AND l.timestamp_local = s.timestamp_local
     GROUP BY s.system_kw
 ),
+bill_sums AS (
+    -- Every line on a bill, added up again without the Python code.
+    SELECT rate, month,
+           round(sum(amount), 2) AS line_total,
+           sum(quantity) FILTER (
+               WHERE line IN ('on_peak', 'off_peak', 'super_off_peak')
+           ) AS kwh
+    FROM bill_lines
+    WHERE scenario = 'no solar'
+    GROUP BY rate, month
+),
+bills AS (
+    SELECT m.rate || ', no solar' AS slice,
+           count(*) AS months,
+           count(*) FILTER (WHERE abs(m.total - s.line_total) > 0.001) AS bad_totals,
+           round(sum(s.kwh)) AS kwh
+    FROM bill_monthly AS m
+    JOIN bill_sums AS s USING (rate, month)
+    WHERE m.scenario = 'no solar'
+    GROUP BY m.rate
+),
 checks AS (
     -- 2026 and 2027 are not leap years, so each has 8,760 hours.
     SELECT table_name, slice, '1. row count' AS check_name,
@@ -116,6 +137,14 @@ checks AS (
     SELECT 'solar_hourly', slice, '11. joins to home use', 8760, hours FROM solar_matched
     UNION ALL
     SELECT 'solar_hourly', slice, '12. no solar at night', 0, night_hours FROM solar_matched
+    UNION ALL
+    SELECT 'bill_monthly', slice, '13. twelve bills', 12, months FROM bills
+    UNION ALL
+    SELECT 'bill_monthly', slice, '14. lines add up to totals', 0, bad_totals FROM bills
+    UNION ALL
+    -- The bills must charge for all the power the home used, no more, no less.
+    SELECT 'bill_monthly', slice, '15. all use is billed',
+           (SELECT round(sum(kwh_used)) FROM load_hourly), kwh FROM bills
 )
 SELECT
     table_name,

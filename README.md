@@ -4,7 +4,7 @@ Most solar calculators guess from your average bill. This one rebuilds the bill 
 
 It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
-**Status:** Phase 1, data in, is built. All four hourly tables are loaded and checked. No bill results yet.
+**Status:** Phase 2, baseline bill, is built. The no-solar bills are calculated on both rates, and one month matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. Solar bills come next.
 
 ## The seven questions
 
@@ -37,6 +37,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe scripts\download_rates.py
 .\.venv\Scripts\python.exe scripts\download_load.py
 .\.venv\Scripts\python.exe scripts\download_solar.py
+.\.venv\Scripts\python.exe scripts\build_baseline.py
 .\.venv\Scripts\python.exe scripts\run_checks.py
 .\.venv\Scripts\python.exe -m pytest
 ```
