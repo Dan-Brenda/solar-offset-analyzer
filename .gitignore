@@ -18,3 +18,7 @@ __pycache__/
 Thumbs.db
 
 sql/practice.sql
+
+# Shortcuts Streamlit makes
+.agents/
+.claude/skills/
