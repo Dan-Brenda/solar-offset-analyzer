@@ -2,7 +2,7 @@
 
 Each answer names the query behind it. The queries are in `sql/summaries.sql`.
 
-Most of these results are for one modeled home, not a real household. Question 6 also uses 232 modeled homes. The sample home uses 10,124 kWh a year, about twice SDG&E's typical customer. Bills include the City of San Diego fee and leave out the California Climate Credit. They follow our reading of the tariff and have not been checked against a real bill.
+Most of these results are for one modeled home, not a real household. Questions 4 and 6 also use 232 modeled homes. The sample home uses 10,124 kWh a year, about twice SDG&E's typical customer. Bills include the City of San Diego fee and leave out the California Climate Credit. They follow our reading of the tariff and have not been checked against a real bill.
 
 ## 1. Baseline
 
@@ -29,15 +29,78 @@ Of the $1,728.08 from solar, $1,559.87 comes from power the home did not have to
 
 ## 3. Sizing
 
-Not answered yet.
+**Without a battery, the savings per added kW fall right from the start.** The first kW saves $572 a year. The fifth adds $197 and the eighth adds $140. (Q3a)
+
+![Line chart of savings per added kW. Solar only falls from the first kW. Solar with a battery rises to 3 kW, then falls.](sizing.svg)
+
+| System size | Solar only saves | Last kW added | With a battery saves | Last kW added |
+|---|---|---|---|---|
+| 1 kW | $572.42 | $572.42 | $591.57 | $591.57 |
+| 2 kW | $990.12 | $417.70 | $1,402.02 | $810.45 |
+| 3 kW | $1,291.44 | $301.32 | $2,232.11 | $830.09 |
+| 4 kW | $1,531.53 | $240.09 | $2,845.13 | $613.02 |
+| 5 kW | $1,728.08 | $196.55 | $3,255.36 | $410.23 |
+| 6 kW | $1,901.13 | $173.05 | $3,493.80 | $238.44 |
+| 7 kW | $2,054.74 | $153.61 | $3,640.53 | $146.73 |
+| 8 kW | $2,194.47 | $139.73 | $3,744.88 | $104.35 |
+| 9 kW, over the limit | $2,319.59 | $125.12 | $3,834.56 | $89.68 |
+| 10 kW, over the limit | $2,430.77 | $111.18 | $3,901.01 | $66.45 |
+
+Savings are against the no-solar bill on EV-TOU-5. The rate switch saves another $399.14 at any size.
+
+**Why it falls.** The first panels run things the home is already using, so 98% of the first kW is used at home. For the fifth kW it is 14%. The rest is exported for a few cents. (Q3b)
+
+**With a battery, the drop starts later.** The second and third kW each save more than $800, because the battery stores the extra. After that the battery fills up more often, and the savings per kW fall quickly.
+
+**Two limits on the larger sizes:**
+
+- **SDG&E's size limit.** A system may be sized to make up to 100% of the home's yearly use, about 5.9 kW here. It can go up to 150%, about 8.9 kW, if the owner signs a form saying use will grow. So 9 and 10 kW are shown only to complete the curve.
+- **Year-end surplus.** From 6 kW without a battery, or 7 kW with one, the home sends out more than it buys. SDG&E then takes back the credits on the surplus at its own average rate and pays a different rate. The model leaves this out because SDG&E's average is not in our sources. To show the scale: at this home's own average credit, the amount taken back would be about $6 at 6 kW and $131 at 8 kW, before the replacement payment. (Q3c)
 
 ## 4. Battery
 
-Not answered yet.
+**For the sample home with 5 kW of solar, a battery cuts the bill by another $1,527.28 a year, from $3,309.76 to $1,782.48.** (Q3a) **Most homes get less.** Across the 232 modeled homes, the same battery adds $503 to $1,872, and the middle home gets $1,285. The sample home gets more than 85% of them. (Q4d)
+
+![Bar chart of monthly bills. The battery lowers every month, most of all from June to October.](battery.svg)
+
+- **What it does:** it takes in 2,656 kWh of extra solar and gives back 2,357 kWh. The other 11% is lost. (Q4a)
+- **Evenings:** power bought from 4 to 9 p.m. drops from 2,722 kWh to 365 kWh. (Q4a)
+- **Best months:** it saves $153 to $204 a month from June to October, and $71 to $106 a month the rest of the year. (Q4b)
+- **How full it gets:** it fills up on 238 of 365 days. (Q4c)
+- **It needs enough solar.** With 1 kW of solar there is almost nothing extra to store, so it adds $19 a year. It adds the most at 6 kW, $1,593. (Q3a)
+
+**The rule.** Charge only from extra solar. Discharge only from 4 to 9 p.m., and only to cover what the home needs. Never charge from the grid or send battery power to it. The battery holds 13.5 kWh, like one common home battery.
+
+**Limits.** These are bill savings only. The cost of a battery is not included, so this does not show whether one pays for itself. The model knows each hour's use exactly, and it leaves out battery wear, the power the battery uses while idle, and any energy held back for outages. Real savings would likely be lower.
 
 ## 5. Timing
 
-Not answered yet.
+These numbers are for the 5 kW system with no battery, and they include the city fee.
+
+**Solar made from 2 to 6 p.m. is 30% of the energy and 60% of the savings.** (Q5a)
+
+![Bar chart of savings by hour. The bars jump at 2 p.m., peak at 4 p.m., and are low from 10 a.m. to 2 p.m.](timing.svg)
+
+| Time of day | Share of the solar | Used at home | Exports | Share of the savings |
+|---|---|---|---|---|
+| Before 10 a.m. | 17% | $264.42 | $33.95 | 17% |
+| 10 a.m. to 2 p.m. | 52% | $239.32 | $108.64 | 20% |
+| 2 to 6 p.m. | 30% | $1,006.31 | $25.61 | 60% |
+| After 6 p.m. | 1% | $49.89 | $0.00 | 3% |
+
+Midday solar is worth less for two reasons. More of it is exported, and the power it replaces is at the lowest price, because 10 a.m. to 2 p.m. is now super off-peak on weekdays too.
+
+**June to October brings 61% of the savings.** July and August are the biggest months, at 15% each. (Q5b)
+
+**Spring exports are worth almost nothing.** In April, an exported kWh earned an average of 0.3 cents. (Q5b)
+
+| Exports that earned | kWh | Share of exports | Total earned |
+|---|---|---|---|
+| Under 1 cent | 1,035 | 22% | $4.39 |
+| 1 to 5 cents | 1,945 | 41% | $51.37 |
+| 5 cents or more | 1,766 | 37% | $103.25 |
+
+All of the exports that earned under 1 cent were in March to June. Totals are before the city fee. (Q5c)
 
 ## 6. Method gap
 
@@ -99,7 +162,7 @@ We show the last one for three reasons:
 
 We also tried it without the 71 homes that use less power in a year than the solar makes. The shortcut was within 10% for 31% of the 161 left. (Q6e)
 
-**Limits.** These are modeled homes of one type: owner-occupied houses in the city of San Diego with gas heat and central air. All get the same 5 kW system. Homes that make more power than they use in a year may get a small extra payment that is left out. The shortcut uses one common set of guesses, and a careful user could enter better ones.
+**Limits.** These are modeled homes of one type: owner-occupied houses in the city of San Diego with gas heat and central air. All get the same 5 kW system. Homes that send out more power than they buy in a year would have some credits taken back and replaced at a different rate. The model leaves that out. The shortcut uses one common set of guesses, and a careful user could enter better ones.
 
 ### One home in detail
 

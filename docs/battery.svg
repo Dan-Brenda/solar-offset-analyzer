@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 520" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Bar chart of monthly bills with and without a battery.">
+<rect width="760" height="520" fill="#ffffff"/>
+<text x="24.0" y="38.0" font-size="22" fill="#191919" text-anchor="start" font-weight="600">The battery saves the most in summer and early fall</text>
+<text x="24.0" y="64.0" font-size="14" fill="#666666" text-anchor="start" >Monthly bill with 5 kW of solar, sample home, 2026 prices.</text>
+<line x1="70" y1="440.0" x2="730" y2="440.0" stroke="#e6e6e6"/>
+<text x="60.0" y="445.0" font-size="13" fill="#666666" text-anchor="end" >$0</text>
+<line x1="70" y1="388.3" x2="730" y2="388.3" stroke="#e6e6e6"/>
+<text x="60.0" y="393.3" font-size="13" fill="#666666" text-anchor="end" >$100</text>
+<line x1="70" y1="336.7" x2="730" y2="336.7" stroke="#e6e6e6"/>
+<text x="60.0" y="341.7" font-size="13" fill="#666666" text-anchor="end" >$200</text>
+<line x1="70" y1="285.0" x2="730" y2="285.0" stroke="#e6e6e6"/>
+<text x="60.0" y="290.0" font-size="13" fill="#666666" text-anchor="end" >$300</text>
+<line x1="70" y1="233.3" x2="730" y2="233.3" stroke="#e6e6e6"/>
+<text x="60.0" y="238.3" font-size="13" fill="#666666" text-anchor="end" >$400</text>
+<line x1="70" y1="181.7" x2="730" y2="181.7" stroke="#e6e6e6"/>
+<text x="60.0" y="186.7" font-size="13" fill="#666666" text-anchor="end" >$500</text>
+<line x1="70" y1="130.0" x2="730" y2="130.0" stroke="#e6e6e6"/>
+<text x="60.0" y="135.0" font-size="13" fill="#666666" text-anchor="end" >$600</text>
+<rect x="24" y="84" width="14" height="14" rx="3" fill="#257de0"/>
+<text x="44.0" y="96.0" font-size="14" fill="#191919" text-anchor="start" >Solar only</text>
+<rect x="148" y="84" width="14" height="14" rx="3" fill="#eb6834"/>
+<text x="168.0" y="96.0" font-size="14" fill="#191919" text-anchor="start" >Solar with a battery</text>
+<rect x="82.0" y="332.6" width="20.0" height="107.4" rx="2" fill="#257de0"/>
+<rect x="104.0" y="383.2" width="20.0" height="56.8" rx="2" fill="#eb6834"/>
+<text x="103.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Jan</text>
+<rect x="136.0" y="342.4" width="20.0" height="97.6" rx="2" fill="#257de0"/>
+<rect x="158.0" y="391.2" width="20.0" height="48.8" rx="2" fill="#eb6834"/>
+<text x="157.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Feb</text>
+<rect x="190.0" y="352.6" width="20.0" height="87.4" rx="2" fill="#257de0"/>
+<rect x="212.0" y="389.1" width="20.0" height="50.9" rx="2" fill="#eb6834"/>
+<text x="211.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Mar</text>
+<rect x="244.0" y="347.4" width="20.0" height="92.6" rx="2" fill="#257de0"/>
+<rect x="266.0" y="388.1" width="20.0" height="51.9" rx="2" fill="#eb6834"/>
+<text x="265.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Apr</text>
+<rect x="298.0" y="345.7" width="20.0" height="94.3" rx="2" fill="#257de0"/>
+<rect x="320.0" y="386.3" width="20.0" height="53.7" rx="2" fill="#eb6834"/>
+<text x="319.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >May</text>
+<rect x="352.0" y="301.7" width="20.0" height="138.3" rx="2" fill="#257de0"/>
+<rect x="374.0" y="380.6" width="20.0" height="59.4" rx="2" fill="#eb6834"/>
+<text x="373.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Jun</text>
+<rect x="406.0" y="173.4" width="20.0" height="266.6" rx="2" fill="#257de0"/>
+<rect x="428.0" y="265.4" width="20.0" height="174.6" rx="2" fill="#eb6834"/>
+<text x="427.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Jul</text>
+<rect x="460.0" y="184.5" width="20.0" height="255.5" rx="2" fill="#257de0"/>
+<rect x="482.0" y="279.4" width="20.0" height="160.6" rx="2" fill="#eb6834"/>
+<text x="481.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Aug</text>
+<rect x="514.0" y="242.8" width="20.0" height="197.2" rx="2" fill="#257de0"/>
+<rect x="536.0" y="348.3" width="20.0" height="91.7" rx="2" fill="#eb6834"/>
+<text x="535.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Sep</text>
+<rect x="568.0" y="273.9" width="20.0" height="166.1" rx="2" fill="#257de0"/>
+<rect x="590.0" y="368.7" width="20.0" height="71.3" rx="2" fill="#eb6834"/>
+<text x="589.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Oct</text>
+<rect x="622.0" y="342.3" width="20.0" height="97.7" rx="2" fill="#257de0"/>
+<rect x="644.0" y="393.4" width="20.0" height="46.6" rx="2" fill="#eb6834"/>
+<text x="643.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Nov</text>
+<rect x="676.0" y="330.5" width="20.0" height="109.5" rx="2" fill="#257de0"/>
+<rect x="698.0" y="385.3" width="20.0" height="54.7" rx="2" fill="#eb6834"/>
+<text x="697.0" y="462.0" font-size="13" fill="#666666" text-anchor="middle" >Dec</text>
+</svg>

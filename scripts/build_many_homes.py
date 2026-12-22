@@ -46,6 +46,9 @@ def main():
         bills = monthly_totals(bill_lines(kwh, prices, daily), "no solar")
         year = bills.groupby("rate")["total"].sum()
         flows, _, _, with_solar = solar_case(use, solar, ev_prices, credits, daily, "solar")
+        with_battery = solar_case(
+            use, solar, ev_prices, credits, daily, "battery", battery=True
+        )[3]
         before, switched = year["TOU-DR1"], year["EV-TOU-5"]
         after = with_solar["total"].sum()
         used = use["kwh_used"].sum()
@@ -64,6 +67,7 @@ def main():
                 ),
                 "model_total": round(before - after, 2),
                 "model_solar_only": round(switched - after, 2),
+                "battery_adds": round(after - with_battery["total"].sum(), 2),
             }
         )
         if len(rows) % 50 == 0:

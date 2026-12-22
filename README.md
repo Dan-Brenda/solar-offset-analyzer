@@ -6,7 +6,7 @@ Most solar calculators guess from your average bill. This one rebuilds the bill 
 
 It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego, plus a 232-home comparison, on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
-**Status:** Phase 4, method gap and sensitivity, is built. Questions 1, 2, 6 and 7 are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. System sizes and batteries come next.
+**Status:** Phase 5, sizing and battery, is built. All seven questions are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. A web app comes next.
 
 ## Main finding so far
 
@@ -19,6 +19,16 @@ It is a Python and SQL model of what solar and a battery change on a home's elec
 **A better quick guess:** adding one number from the bill, yearly kWh, put 89% of homes within 10% of the model, against 27% for the shortcut. That was tested on 116 homes the new guess had not seen. It fits these modeled homes only. [Details](docs/findings.md#a-better-quick-guess).
 
 Savings here are the drop in the whole bill, including the required move to SDG&E's solar rate. [Why we show this number](docs/findings.md#which-number-to-show-and-why).
+
+## Sizes, batteries and timing
+
+- **Sizing:** without a battery, savings per added kW fall from the start. The first kW saves $572 a year, the fifth adds $197.
+- **Battery:** with 5 kW of solar, one common battery adds $503 to $1,872 a year across the 232 homes. The middle home gets $1,285. The cost of the battery is not included.
+- **Timing:** solar made from 2 to 6 p.m. is 30% of the energy and 60% of the savings. In April, exported power earned an average of 0.3 cents per kWh.
+
+Sizing and timing are for the one sample home.
+
+![Bar chart of savings by hour. The bars jump at 2 p.m., peak at 4 p.m., and are low from 10 a.m. to 2 p.m.](docs/timing.svg)
 
 ## The seven questions
 
@@ -54,6 +64,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe scripts\build_baseline.py
 .\.venv\Scripts\python.exe scripts\build_solar.py
 .\.venv\Scripts\python.exe scripts\build_comparison.py
+.\.venv\Scripts\python.exe scripts\build_sizing_battery.py
 .\.venv\Scripts\python.exe scripts\download_homes.py
 .\.venv\Scripts\python.exe scripts\build_many_homes.py
 .\.venv\Scripts\python.exe scripts\run_checks.py
@@ -69,6 +80,7 @@ The repo and the public app use a modeled sample home only. Real meter data is n
 - PG&E on E-ELEC and SCE on TOU-D-PRIME
 - A user's own Green Button file, run locally
 - A smarter battery rule
+- The year-end surplus adjustment for systems that make more than the home uses
 
 ## Data credit
 

@@ -8,7 +8,7 @@ The first five tables have one row per hour. `bill_monthly` has one row per mont
 | `solar_hourly` | timestamp_utc, timestamp_local, system_kw, kwh_produced | kWh |
 | `import_price_hourly` | timestamp_utc, timestamp_local, rate, season, tou_period, price_per_kwh, generation_per_kwh, delivery_per_kwh, nonbypassable_per_kwh | $/kWh |
 | `export_credit_hourly` | timestamp_utc, timestamp_local, vintage, generation_credit_per_kwh, delivery_credit_per_kwh | $/kWh |
-| `flows_hourly` | scenario, timestamp_utc, timestamp_local, kwh_used, kwh_produced, self_used, exported, imported. Phase 5 adds battery_soc | kWh |
+| `flows_hourly` | scenario, timestamp_utc, timestamp_local, kwh_used, kwh_produced, self_used, exported, imported, charged, discharged, battery_soc | kWh |
 | `credit_ledger` | scenario, month, kind, opening, earned, charges, used, closing | $ |
 | `bill_lines` | scenario, rate, month, line, quantity, unit, price, amount | $ |
 | `bill_monthly` | scenario, rate, month, kwh, energy_charges, baseline_credit, fixed_charges, export_credits, franchise_fee, total | $ |
@@ -58,7 +58,7 @@ One row per hour of 2026 for each system size. Built by `scripts/download_solar.
 | Column | Type | Meaning |
 |---|---|---|
 | `timestamp_utc`, `timestamp_local` | timestamp | Same as in `export_credit_hourly`. |
-| `system_kw` | decimal | Panel size in kW. Phase 1 has 5. |
+| `system_kw` | decimal | Panel size in kW. The file has 5. Other sizes are scaled from it. |
 | `kwh_produced` | decimal | Usable solar energy made in that hour, after losses. |
 
 ## bill_lines and bill_monthly
@@ -75,7 +75,18 @@ The no-solar rows are built by `scripts/build_baseline.py` and the solar rows by
 
 ## flows_hourly
 
-One row per hour for each solar scenario. Built by `scripts/build_solar.py`. `kwh_used` = `self_used` + `imported`, and `kwh_produced` = `self_used` + `exported`.
+One row per hour for each solar scenario. `scripts/build_solar.py` builds `solar 5 kW`, and `scripts/build_sizing_battery.py` builds `solar 5 kW + battery`.
+
+- `kwh_used` = `self_used` + `discharged` + `imported`
+- `kwh_produced` = `self_used` + `charged` + `exported`
+
+| Column | Meaning |
+|---|---|
+| `charged` | Extra solar put into the battery. |
+| `discharged` | Battery energy used by the home. |
+| `battery_soc` | Energy the battery can still give at the end of the hour. It goes up by 89% of `charged` and down by `discharged`. |
+
+The three battery columns are zero when there is no battery.
 
 ## credit_ledger
 
@@ -99,7 +110,16 @@ Built by `scripts/build_comparison.py`.
 | `gap_steps` | step | How savings change as each guess is swapped for the model's value |
 | `sensitivity` | what-if case | Yearly bills, savings and credits |
 | `homes_load_hourly` | home and hour | Hourly use for all matching homes, built by `scripts/download_homes.py` |
-| `many_homes` | home | Yearly use, bills, shortcut savings and model savings, built by `scripts/build_many_homes.py` |
+| `many_homes` | home | Yearly use, bills, shortcut savings, model savings and what a battery adds, built by `scripts/build_many_homes.py` |
+
+## Sizing, battery and timing tables
+
+Built by `scripts/build_sizing_battery.py`.
+
+| Table | One row per | What it holds |
+|---|---|---|
+| `sizing` | system size, with and without a battery | Solar made, bill, savings, `last_kw_saves` (what the last kW added) and `battery_adds` (what the battery added) |
+| `timing_by_hour` | hour of the day | Solar made and its yearly value, used at home and exported, 5 kW with no battery |
 
 ## Rate files in `data/rates/`
 

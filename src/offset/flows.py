@@ -28,5 +28,9 @@ def solar_flows(use, solar, scenario):
             "self_used": self_used,
             "exported": made - self_used,
             "imported": load - self_used,
+            # A battery changes these. Without one they stay at zero.
+            "charged": 0.0,
+            "discharged": 0.0,
+            "battery_soc": 0.0,
         }
     )

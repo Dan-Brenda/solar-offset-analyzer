@@ -109,6 +109,7 @@ def main():
 
     # Why the average-bill shortcut differs.
     flows = read("flows_hourly")
+    flows = flows[flows["scenario"] == "solar 5 kW"]
     kept, exported = flows["self_used"].sum(), flows["exported"].sum()
     from_exports = base["credits_used"] * (1 + FRANCHISE_FEE)
     actual = {

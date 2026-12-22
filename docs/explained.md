@@ -65,9 +65,19 @@ So the project went one step further and asked: **can a quick guess be both easy
 | The usual quick guess | 27% of homes | $464 a year |
 | A quick guess that includes yearly use | 89% of homes | $85 a year |
 
-The detailed method is what made the better guess possible. It is also still needed for harder questions, such as what a battery would add.
+The detailed method is what made the better guess possible. It is also needed for harder questions, such as what a battery would add.
 
 **Why that matters:** someone could spend thousands of dollars based on a number that would have looked about the same for any house on the street.
+
+## What about more panels, or a battery?
+
+The project also tried different system sizes, and added a home battery. A battery saves extra solar from the middle of the day and uses it in the evening, when power costs the most.
+
+- **More panels help less and less.** In the sample home, the first kW of panels saves $572 a year. The fifth adds only $197. The home can use nearly all of the first panels' power, but most of the later power is sent out for a few cents.
+- **A battery changes that.** With 5 kW of panels, the same battery saved the 232 homes another $503 to $1,872 a year. The middle home saved $1,285. This does not count what the battery costs.
+- **Time of day matters.** Solar made from 2 to 6 p.m. was 30% of the energy but 60% of the savings.
+
+![Chart of savings by hour of the day. The bars are low from 10 a.m. to 2 p.m. and highest at 4 p.m.](timing.svg)
 
 ## How it works
 
@@ -113,8 +123,8 @@ The project is built in steps, like a house.
 | 2. The bill before solar | Works out what the home pays with no panels, and checks one month in Excel | Built |
 | 3. The bill after solar | Adds the panels and works out the new bill | Built |
 | 4. Test the quick guess | Compares the quick guess with the detailed answer for 232 homes, finds out why they differ, and tests a better quick guess | Built |
-| 5. Panel sizes and batteries | Will find when adding more panels stops paying off, and what a home battery adds | Next |
-| 6. A web page anyone can use | Will turn the project into a simple page people can click through | Planned |
+| 5. Panel sizes and batteries | Shows how much each added kW of panels saves, what a home battery adds, and which hours matter most | Built |
+| 6. A web page anyone can use | Will turn the project into a simple page people can click through | Next |
 
 ## Why it was built
 

@@ -44,11 +44,13 @@ SELECT 'Q2a' AS query, scenario,
        round(sum(imported)) AS imported,
        round(100 * sum(self_used) / sum(kwh_produced)) AS percent_used_at_home
 FROM flows_hourly
+WHERE scenario = 'solar 5 kW'
 GROUP BY scenario;
 
 -- Q2b. What the exports earned.
 WITH exports AS (
-    SELECT scenario, sum(exported) AS kwh FROM flows_hourly GROUP BY scenario
+    SELECT scenario, sum(exported) AS kwh FROM flows_hourly
+    WHERE scenario = 'solar 5 kW' GROUP BY scenario
 )
 SELECT 'Q2b' AS query, l.scenario,
        round(any_value(x.kwh)) AS exported_kwh,
@@ -76,6 +78,143 @@ SELECT 'Q2c' AS query,
        round(switched - after - from_exports, 2) AS of_which_used_at_home,
        round(after, 2) AS after
 FROM years;
+
+-- Q3a. Savings by system size. last_kw_saves is what the last kW added.
+SELECT 'Q3a' AS query, size_kw,
+       any_value(allowed) AS within_size_limit,
+       round(sum(made) FILTER (WHERE NOT battery)) AS made,
+       sum(saves) FILTER (WHERE NOT battery) AS solar_saves,
+       sum(last_kw_saves) FILTER (WHERE NOT battery) AS last_kw_saves,
+       sum(saves) FILTER (WHERE battery) AS with_battery_saves,
+       sum(last_kw_saves) FILTER (WHERE battery) AS last_kw_with_battery,
+       sum(battery_adds) AS battery_adds
+FROM sizing
+GROUP BY size_kw
+ORDER BY size_kw;
+
+-- Q3b. Why it falls: the share of each added kW that the home can use itself.
+SELECT 'Q3b' AS query, size_kw,
+       round(100 * (used_at_home - lag(used_at_home, 1, 0) OVER sizes)
+             / (made - lag(made, 1, 0) OVER sizes)) AS percent_of_last_kw_used_at_home
+FROM sizing
+WHERE NOT battery
+WINDOW sizes AS (ORDER BY size_kw)
+ORDER BY size_kw;
+
+-- Q3c. Sizes that send out more than they buy in a year. SDG&E takes back the
+-- credits on that surplus and pays a different rate. The model leaves this out.
+-- credits_on_surplus uses the home's own average credit, with the city fee.
+SELECT 'Q3c' AS query, size_kw, battery,
+       round(exported - imported) AS surplus_kwh,
+       round(1.0578 * (exported - imported) * credits_used / exported) AS credits_on_surplus,
+       round(saves) AS saves
+FROM sizing
+WHERE exported > imported
+ORDER BY battery, size_kw;
+
+-- Q4a. What the battery changes over the year.
+SELECT 'Q4a' AS query, scenario,
+       round(sum(charged)) AS charged,
+       round(sum(discharged)) AS discharged,
+       round(sum(exported)) AS exported,
+       round(sum(imported)) AS bought,
+       round(sum(imported) FILTER (WHERE hour(timestamp_local) BETWEEN 16 AND 20)) AS bought_4_to_9
+FROM flows_hourly
+GROUP BY scenario
+ORDER BY scenario;
+
+-- Q4b. What the battery saves each month.
+SELECT 'Q4b' AS query, month,
+       sum(total) FILTER (WHERE scenario = 'solar 5 kW') AS solar_only,
+       sum(total) FILTER (WHERE scenario = 'solar 5 kW + battery') AS with_battery,
+       round(sum(total) FILTER (WHERE scenario = 'solar 5 kW')
+             - sum(total) FILTER (WHERE scenario = 'solar 5 kW + battery'), 2) AS battery_saves
+FROM bill_monthly
+GROUP BY month
+ORDER BY month;
+
+-- Q4c. Days the battery fills up.
+WITH days AS (
+    SELECT CAST(timestamp_local AS DATE) AS day, max(battery_soc) AS most
+    FROM flows_hourly WHERE scenario = 'solar 5 kW + battery' GROUP BY day
+)
+SELECT 'Q4c' AS query,
+       count(*) FILTER (WHERE most > 13.49) AS days_filled,
+       count(*) AS days
+FROM days;
+
+-- Q4d. What the same battery adds for each of the 232 homes.
+SELECT 'Q4d' AS query, count(*) AS homes,
+       min(battery_adds) AS lowest,
+       round(quantile_cont(battery_adds, 0.25), 2) AS lower_quarter,
+       round(median(battery_adds), 2) AS middle,
+       round(quantile_cont(battery_adds, 0.75), 2) AS upper_quarter,
+       max(battery_adds) AS highest,
+       round(100 * avg((battery_adds < (SELECT battery_adds FROM many_homes
+                                        WHERE home_id = 98825))::INTEGER))
+           AS percent_below_sample_home
+FROM many_homes;
+
+-- Q5a. Solar savings by time of day.
+WITH parts AS (
+    SELECT CASE WHEN hour < 10 THEN '1. before 10 a.m.'
+                WHEN hour < 14 THEN '2. 10 a.m. to 2 p.m.'
+                WHEN hour < 18 THEN '3. 2 to 6 p.m.'
+                ELSE '4. after 6 p.m.' END AS part_of_day,
+           made, home_value, export_value
+    FROM timing_by_hour
+)
+SELECT 'Q5a' AS query, part_of_day,
+       round(100 * sum(made) / sum(sum(made)) OVER ()) AS percent_of_solar,
+       round(sum(home_value), 2) AS used_at_home,
+       round(sum(export_value), 2) AS exports,
+       round(100 * sum(home_value + export_value) / sum(sum(home_value + export_value)) OVER ())
+           AS percent_of_savings
+FROM parts
+GROUP BY part_of_day
+ORDER BY part_of_day;
+
+-- Q5b. Solar savings by month, and what an exported kWh earned.
+WITH hours AS (
+    SELECT month(f.timestamp_local) AS month, f.exported,
+           1.0578 * f.self_used * p.price_per_kwh AS home_value,
+           f.exported * (e.generation_credit_per_kwh + e.delivery_credit_per_kwh) AS credit
+    FROM flows_hourly AS f
+    JOIN import_price_hourly AS p ON p.timestamp_utc = f.timestamp_utc AND p.rate = 'EV-TOU-5'
+    JOIN export_credit_hourly AS e ON e.timestamp_utc = f.timestamp_utc AND e.vintage = 2026
+    WHERE f.scenario = 'solar 5 kW'
+)
+SELECT 'Q5b' AS query, month,
+       round(sum(home_value), 2) AS used_at_home,
+       round(1.0578 * sum(credit), 2) AS exports,
+       round(100 * sum(home_value + 1.0578 * credit)
+             / sum(sum(home_value + 1.0578 * credit)) OVER ()) AS percent_of_savings,
+       round(sum(exported)) AS exported_kwh,
+       round(100 * sum(credit) / sum(exported), 1) AS cents_per_exported_kwh
+FROM hours
+GROUP BY month
+ORDER BY month;
+
+-- Q5c. Exports grouped by what they earned, before the city fee.
+WITH hours AS (
+    SELECT month(f.timestamp_local) AS month, f.exported,
+           e.generation_credit_per_kwh + e.delivery_credit_per_kwh AS credit
+    FROM flows_hourly AS f
+    JOIN export_credit_hourly AS e ON e.timestamp_utc = f.timestamp_utc AND e.vintage = 2026
+    WHERE f.scenario = 'solar 5 kW' AND f.exported > 0
+)
+SELECT 'Q5c' AS query,
+       CASE WHEN credit < 0.01 THEN '1. under 1 cent'
+            WHEN credit < 0.05 THEN '2. 1 to 5 cents'
+            ELSE '3. 5 cents or more' END AS earned,
+       round(sum(exported)) AS kwh,
+       round(100 * sum(exported) / sum(sum(exported)) OVER ()) AS percent_of_exports,
+       round(sum(exported * credit), 2) AS dollars,
+       round(100 * sum(exported) FILTER (WHERE month IN (3, 4, 5, 6)) / sum(exported))
+           AS percent_from_march_to_june
+FROM hours
+GROUP BY earned
+ORDER BY earned;
 
 -- Q6a. The shortcut, worked out again in SQL, against the model.
 WITH solar AS (

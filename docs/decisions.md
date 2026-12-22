@@ -42,7 +42,7 @@ Every modeling choice and its reason.
 | 2026-12-22 | Generation credits pay only generation charges, and delivery credits pay only delivery charges. Neither pays non-bypassable charges or the Base Services Charge | Schedule NBT, Special Condition 3c. |
 | 2026-12-22 | Unused credits carry to the next month. The year starts on January 1 with none | Schedule NBT, Special Conditions 3d and 3f. A real home's year starts when its system is approved. For 5 kW it makes no difference, because no credits are left over. |
 | 2026-12-22 | The city franchise fee is figured after export credits | The schedule applies it to the monthly billing. The order is our reading. If the fee came before credits, the solar bill would be $9.19 a year higher. |
-| 2026-12-22 | No payment for yearly extra power | The home uses more than the 5 kW system makes, so there is none. |
+| 2026-12-22 | No payment for yearly extra power | The sample home uses more than the 5 kW system makes, so there is none. Larger sizes are covered below. |
 | 2026-12-22 | The average-bill shortcut uses the home's own average price on TOU-DR1, 40% used at home, and 8 cents for exports | The average price is what a calculator gets from a bill. The other two numbers are calculator A's settings for SDG&E. |
 | 2026-12-22 | Three public calculators are compared, using the formulas and SDG&E settings on their own pages | This keeps the shortcut real instead of made up. They were found by searching, so they are examples, not a survey of all calculators. |
 | 2026-12-22 | All methods use the same yearly solar, 8,579 kWh | This compares the savings method only, not the solar estimate. |
@@ -53,9 +53,17 @@ Every modeling choice and its reason.
 | 2026-12-22 | The 232 homes are every ResStock home that passes the sample home's rule | Using all of them means none were picked by hand. |
 | 2026-12-22 | Every home gets the same 5 kW system | This tests the savings method alone. A real installer would size each home. |
 | 2026-12-22 | The better quick guess is a straight line on yearly kWh, fitted on every other home and tested on the rest | One input that is already on a bill keeps it simple. Testing on homes it has not seen is the fair test. |
+| 2026-12-22 | Sizes run from 1 to 10 kW. The plan said 3 to 10 | The savings per added kW start to fall before 3 kW, so starting at 3 would miss the answer. |
+| 2026-12-22 | Other sizes scale the 5 kW solar data | PVWatts output grows in step with system size. Its results at 3, 5 and 10 kW confirmed this. |
+| 2026-12-22 | 9 and 10 kW are marked as over SDG&E's size limit | Schedule NBT, Special Condition 4b: up to 150% of yearly use, with a signed form for anything above the home's current use. SDG&E uses its own production estimate, so the exact limit in kW could differ a little. |
+| 2026-12-22 | The year-end surplus adjustment is left out | Schedule NBT, Special Condition 6c takes back credits at SDG&E's average export rate for all net billing customers. That number is not in our sources. It affects sizes from 6 kW up, and some of the 232 homes. |
+| 2026-12-22 | The battery holds 13.5 kWh, charges at up to 5 kW and discharges at up to 11.5 kW | These are the data sheet numbers for one common home battery, the Tesla Powerwall 3. It is an example, not a recommendation. |
+| 2026-12-22 | 11% of the solar put into the battery is lost, taken when it charges | The same data sheet lists 89% from solar to battery to home. |
+| 2026-12-22 | The battery charges only from extra solar, and discharges only from 4 to 9 p.m. to cover the home's own use | It is simple to explain and check, and 4 to 9 p.m. is the most expensive time. A smarter rule could save more, so it is on the Later list. |
+| 2026-12-22 | The battery starts January 1 empty. Energy left at 9 p.m. stays in it for the next day | A full battery on day one would add free energy. |
+| 2026-12-22 | Battery cost, wear, idle power use and outage backup are left out | The project covers bill effects only. |
+| 2026-12-22 | The battery is also run on all 232 homes | Phase 4 showed that one home can mislead. The sample home gets more from a battery than most. |
 
 ## Still to decide
 
-| Topic | Phase |
-|---|---|
-| Battery size, losses and rule | 5 |
+Nothing open for Phases 0 to 5.

@@ -112,11 +112,66 @@ flow_checks AS (
     -- Energy must balance every hour, and power cannot go both ways at once.
     SELECT scenario AS slice,
            count(*) AS hours,
-           count(*) FILTER (WHERE abs(kwh_used - self_used - imported) > 0.000001) AS bad_use,
-           count(*) FILTER (WHERE abs(kwh_produced - self_used - exported) > 0.000001) AS bad_solar,
+           count(*) FILTER (WHERE abs(kwh_used - self_used - discharged - imported) > 0.000001) AS bad_use,
+           count(*) FILTER (WHERE abs(kwh_produced - self_used - charged - exported) > 0.000001) AS bad_solar,
            count(*) FILTER (WHERE imported > 0 AND exported > 0) AS both_ways
     FROM flows_hourly
     GROUP BY scenario
+),
+battery_steps AS (
+    SELECT *, lag(battery_soc, 1, 0) OVER (PARTITION BY scenario ORDER BY timestamp_utc) AS soc_before
+    FROM flows_hourly
+    WHERE scenario LIKE '%battery'
+),
+battery_checks AS (
+    SELECT scenario AS slice,
+           -- 13.5 kWh is the most it can hold.
+           count(*) FILTER (WHERE battery_soc < 0 OR battery_soc > 13.5) AS out_of_range,
+           -- What it holds changes only by charging (less the 11% loss) and discharging.
+           count(*) FILTER (
+               WHERE abs(battery_soc - soc_before - 0.89 * charged + discharged) > 0.000001
+           ) AS bad_steps,
+           count(*) FILTER (
+               WHERE discharged > 0 AND hour(timestamp_local) NOT BETWEEN 16 AND 20
+           ) AS wrong_hours,
+           -- It charges only from solar the home did not need, at 5 kW or less.
+           count(*) FILTER (
+               WHERE charged > kwh_produced - self_used + 0.000001 OR charged > 5
+           ) AS bad_charging
+    FROM battery_steps
+    GROUP BY scenario
+),
+sizing_bills AS (
+    -- The 5 kW rows of the size table must match the full bills.
+    SELECT count(*) FILTER (WHERE abs(s.bill - b.total) > 0.005) + 2 - count(*) AS bad_bills
+    FROM sizing AS s
+    JOIN (SELECT scenario, sum(total) AS total FROM bill_monthly GROUP BY scenario) AS b
+      ON b.scenario = CASE WHEN s.battery THEN 'solar 5 kW + battery' ELSE 'solar 5 kW' END
+    WHERE s.size_kw = 5
+),
+sizing_sql AS (
+    -- Work out every no-battery size again in SQL, straight from the hourly tables.
+    SELECT s.size_kw,
+           1.0578 * sum(least(l.kwh_used, v.kwh_produced * s.size_kw / 5) * p.price_per_kwh
+                        + greatest(v.kwh_produced * s.size_kw / 5 - l.kwh_used, 0)
+                          * (e.generation_credit_per_kwh + e.delivery_credit_per_kwh)) AS saves
+    FROM (SELECT size_kw FROM sizing WHERE NOT battery) AS s
+    CROSS JOIN load_hourly AS l
+    JOIN solar_hourly AS v ON v.timestamp_utc = l.timestamp_utc AND v.system_kw = 5
+    JOIN import_price_hourly AS p ON p.timestamp_utc = l.timestamp_utc AND p.rate = 'EV-TOU-5'
+    JOIN export_credit_hourly AS e ON e.timestamp_utc = l.timestamp_utc AND e.vintage = 2026
+    GROUP BY s.size_kw
+),
+sizing_checks AS (
+    -- Cents are rounded line by line in the bills, so allow 25 cents a year.
+    SELECT count(*) FILTER (WHERE abs(s.saves - q.saves) > 0.25) AS bad_sizes
+    FROM sizing AS s JOIN sizing_sql AS q USING (size_kw)
+    WHERE NOT s.battery
+),
+timing_checks AS (
+    SELECT (abs((SELECT sum(home_value + export_value) FROM timing_by_hour)
+                - (SELECT saves FROM sizing WHERE size_kw = 5 AND NOT battery)) > 0.25)::INTEGER
+               AS bad_timing
 ),
 sql_credits AS (
     -- Work out each month's credits again in SQL, without the Python code.
@@ -247,9 +302,9 @@ checks AS (
     UNION ALL
     SELECT 'flows_hourly', slice, '16. row count', 8760, hours FROM flow_checks
     UNION ALL
-    SELECT 'flows_hourly', slice, '17. use = self-use + imports', 0, bad_use FROM flow_checks
+    SELECT 'flows_hourly', slice, '17. home use adds up', 0, bad_use FROM flow_checks
     UNION ALL
-    SELECT 'flows_hourly', slice, '18. solar = self-use + exports', 0, bad_solar FROM flow_checks
+    SELECT 'flows_hourly', slice, '18. solar adds up', 0, bad_solar FROM flow_checks
     UNION ALL
     SELECT 'flows_hourly', slice, '19. never both ways at once', 0, both_ways FROM flow_checks
     UNION ALL
@@ -270,6 +325,27 @@ checks AS (
     SELECT 'many_homes', 'all homes', '27. solar bills match SQL', 0, bad_after FROM home_checks
     UNION ALL
     SELECT 'many_homes', 'sample home', '28. matches question 6', 0, bad_sample FROM sample_check
+    UNION ALL
+    SELECT 'flows_hourly', slice, '29. battery stays in range', 0, out_of_range FROM battery_checks
+    UNION ALL
+    SELECT 'flows_hourly', slice, '30. battery energy adds up', 0, bad_steps FROM battery_checks
+    UNION ALL
+    SELECT 'flows_hourly', slice, '31. discharges 4 to 9 only', 0, wrong_hours FROM battery_checks
+    UNION ALL
+    SELECT 'flows_hourly', slice, '32. charges from solar only', 0, bad_charging FROM battery_checks
+    UNION ALL
+    SELECT 'sizing', '5 kW', '33. matches the bills', 0, bad_bills FROM sizing_bills
+    UNION ALL
+    SELECT 'sizing', 'no battery', '34. savings match SQL', 0, bad_sizes FROM sizing_checks
+    UNION ALL
+    -- The sample home's battery savings must match in both places.
+    SELECT 'many_homes', 'sample home', '36. battery matches', 0,
+           (SELECT count(*) FILTER (WHERE abs(h.battery_adds - s.battery_adds) > 0.011)
+                   + 1 - count(*)
+            FROM many_homes AS h, sizing AS s
+            WHERE h.home_id = 98825 AND s.size_kw = 5 AND s.battery)
+    UNION ALL
+    SELECT 'timing_by_hour', '5 kW', '35. adds up to savings', 0, bad_timing FROM timing_checks
 )
 SELECT
     table_name,

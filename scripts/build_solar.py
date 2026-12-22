@@ -12,7 +12,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from offset.scenario import solar_case  # noqa: E402
+from offset.scenario import save_case, solar_case  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 SCENARIO = "solar 5 kW"
@@ -22,15 +22,6 @@ VINTAGE = 2026
 
 def read(name):
     return pd.read_parquet(PROCESSED / f"{name}.parquet")
-
-
-def replace_scenario(name, new):
-    """Swap this scenario's rows in a table and keep the other scenarios."""
-    old = read(name)
-    old = old[old["scenario"] != SCENARIO]
-    both = pd.concat([old, new], ignore_index=True)
-    both.to_parquet(PROCESSED / f"{name}.parquet", index=False)
-    return both
 
 
 def main():
@@ -44,11 +35,10 @@ def main():
     credits = credits[credits["timestamp_utc"].isin(use["timestamp_utc"])]
     daily = pd.read_csv(ROOT / "data" / "rates" / "sdge_daily_charges_2026.csv")
 
-    flows, ledger, lines, new = solar_case(use, solar, prices, credits, daily, SCENARIO)
-    flows.to_parquet(PROCESSED / "flows_hourly.parquet", index=False)
-    ledger.to_parquet(PROCESSED / "credit_ledger.parquet", index=False)
-    replace_scenario("bill_lines", lines)
-    totals = replace_scenario("bill_monthly", new)
+    case = solar_case(use, solar, prices, credits, daily, SCENARIO)
+    save_case(PROCESSED, SCENARIO, case)
+    flows, _, _, new = case
+    totals = read("bill_monthly")
 
     print(f"{RATE}, {SCENARIO}")
     print(new.drop(columns=["scenario", "rate"]).round(2).to_string(index=False))
