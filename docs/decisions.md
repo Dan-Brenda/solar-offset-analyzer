@@ -49,6 +49,10 @@ Every modeling choice and its reason.
 | 2026-12-22 | The gap is shown against solar savings and against the total bill change | The shortcut does not say which one it means, and a homeowner would likely read it as the total. |
 | 2026-12-22 | 2027 export credits are moved to the 2026 calendar by month, day type and hour | SDG&E sets one price for each. This keeps weekday prices on weekdays. |
 | 2026-12-22 | The 5% case raises every import price, the baseline credit and the daily charge, but not export credits | Export credits are locked in by vintage. |
+| 2026-12-22 | The main finding compares 232 homes on the total bill drop, not one home on solar savings | The one-home result changes with the home. The total is what a homeowner sees, and it is the fairer test of the shortcut. `docs/findings.md` shows all four versions. |
+| 2026-12-22 | The 232 homes are every ResStock home that passes the sample home's rule | Using all of them means none were picked by hand. |
+| 2026-12-22 | Every home gets the same 5 kW system | This tests the savings method alone. A real installer would size each home. |
+| 2026-12-22 | The better quick guess is a straight line on yearly kWh, fitted on every other home and tested on the rest | One input that is already on a bill keeps it simple. Testing on homes it has not seen is the fair test. |
 
 ## Still to decide
 

@@ -6,6 +6,7 @@ One row per input. Fill in the version and download date when the file is downlo
 |---|---|---|---|---|
 | Household load (sample) | [NREL ResStock](https://resstock.nrel.gov/datasets), home 98825 | 2025 Release 1, 2018 weather, baseline (upgrade 0) | 2026-12-22 | `resstock/98825-0.parquet` |
 | List of California homes, used to choose the sample | Same release | 2025 Release 1, baseline | 2026-12-22 | `resstock/CA_upgrade0.parquet` |
+| Hourly use for 232 matching homes | Same release | 2025 Release 1, baseline. Two columns per home | 2026-12-22 | `resstock/homes/` |
 | Typical SDG&E use, 400 kWh a month | [SDG&E rate change alert](https://www.sdge.com/sites/default/files/August%202026%20Electric%20Rate%20Change%20Alert.pdf) | August 2026 | web page | none |
 | Hourly solar production | [PVWatts V8 API](https://developer.nlr.gov/docs/solar/pvwatts/v8/) | Version 8.5.0, weather NSRDB PSM V3 GOES tmy-2020 3.2.0, station 72872 | 2026-12-22 | `pvwatts/miramar_5kw_south_tilt20.json` |
 | Hourly export credits, vintage 2026 | [SDG&E Solar Billing Plan export pricing](https://www.sdge.com/solar/solar-billing-plan/export-pricing), "Legacy 2026 Export Pricing" | NBT26, CSV dated 2025-08-01 | 2026-12-22 | `sdge_exports/sdge_export_vintage_2026.zip` |

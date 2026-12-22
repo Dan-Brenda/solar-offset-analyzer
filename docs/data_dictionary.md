@@ -98,6 +98,8 @@ Built by `scripts/build_comparison.py`.
 | `method_gap` | method | The shortcut's inputs and yearly savings, next to the model's |
 | `gap_steps` | step | How savings change as each guess is swapped for the model's value |
 | `sensitivity` | what-if case | Yearly bills, savings and credits |
+| `homes_load_hourly` | home and hour | Hourly use for all matching homes, built by `scripts/download_homes.py` |
+| `many_homes` | home | Yearly use, bills, shortcut savings and model savings, built by `scripts/build_many_homes.py` |
 
 ## Rate files in `data/rates/`
 

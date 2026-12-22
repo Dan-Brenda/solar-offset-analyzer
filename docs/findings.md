@@ -2,7 +2,7 @@
 
 Each answer names the query behind it. The queries are in `sql/summaries.sql`.
 
-These results are for one modeled home, not a real household. It uses 10,124 kWh a year, about twice SDG&E's typical customer. Bills include the City of San Diego fee and leave out the California Climate Credit. They follow our reading of the tariff and have not been checked against a real bill.
+Most of these results are for one modeled home, not a real household. Question 6 also uses 232 modeled homes. The sample home uses 10,124 kWh a year, about twice SDG&E's typical customer. Bills include the City of San Diego fee and leave out the California Climate Credit. They follow our reading of the tariff and have not been checked against a real bill.
 
 ## 1. Baseline
 
@@ -41,7 +41,69 @@ Not answered yet.
 
 ## 6. Method gap
 
-**The average-bill shortcut says 5 kW of solar saves this home $2,254.79 a year. The hour-by-hour model says solar saves $1,728.08. The shortcut is $526.71 too high, or 30%.** (Q6a)
+**The average-bill shortcut gives every home about the same answer, even though their savings are very different.** Across 232 modeled San Diego homes with the same 5 kW system, the shortcut said $2,102 to $2,315 a year. The hour-by-hour model said $1,089 to $4,996. The shortcut was within 10% of the model for 25% of the homes. (Q6c)
+
+![Scatter chart of 232 homes. The shortcut stays near $2,200 for every home while the model runs from about $1,100 to $5,000.](many_homes.svg)
+
+The shortcut is too high for homes that use less power and too low for homes that use more. Each group has 58 homes, and the numbers are the middle home in each. (Q6d)
+
+| Group | Yearly use | Solar used at home | Shortcut | Model | Shortcut is |
+|---|---|---|---|---|---|
+| Lowest use | 6,901 kWh | 36% | $2,221 | $1,658 | $572 too high |
+| Second | 9,124 kWh | 46% | $2,232 | $2,098 | $147 too high |
+| Third | 11,757 kWh | 55% | $2,249 | $2,600 | $368 too low |
+| Highest use | 15,554 kWh | 68% | $2,257 | $3,320 | $1,049 too low |
+
+The last column is the middle gap in the group, so it is not exactly the difference between the two columns before it.
+
+**Why it happens.** The shortcut asks for the bill, but it only uses it to get an average price per kWh. That price is almost the same for all of these homes. It also assumes every home uses 40% of its solar. So how much power the home uses drops out of the math, and that is the main thing that sets the savings. (Q6f)
+
+| Average home in the group | Yearly use | Solar used at home | Saved by solar | Saved by the rate switch | Total | Shortcut |
+|---|---|---|---|---|---|---|
+| Lowest-use quarter | 6,672 kWh | 36% | $1,481 | $143 | $1,624 | $2,216 |
+| Highest-use quarter | 16,313 kWh | 69% | $2,269 | $1,126 | $3,394 | $2,258 |
+
+A home that uses more keeps more of its solar instead of exporting it for about 3 cents. It also gains more from moving to the solar rate. The rate switch is the larger part of the difference.
+
+### A better quick guess
+
+One added input fixes most of the gap: yearly kWh, which is on the bill. (Q6g)
+
+> Yearly savings = $359 + 19 cents for each kWh the home uses in a year
+
+We fitted this line on half of the homes and tested it on the other 116, which it had not seen.
+
+| Tested on 116 homes | Within 10% of the model | Middle miss |
+|---|---|---|
+| Average-bill shortcut | 27% | $464 |
+| Yearly-use guess | 89% | $85 |
+
+This line only fits these homes: modeled San Diego houses with a 5 kW system and 2026 prices. It is not a formula for other places, sizes or years. The hour-by-hour model is still needed to find the line, and to answer questions about batteries or using power at different times. Real homes may also differ from each other more than modeled ones do.
+
+### Which number to show, and why
+
+There were four ways to state this gap. We checked all four.
+
+| Version | Result | Verdict |
+|---|---|---|
+| One home, solar savings only | 30% high | Depends on the home. Across 232 homes this runs from 15% low to 107% high |
+| One home, total bill drop | 6% high | Depends on the home. Across 232 homes this runs from 55% low to 110% high |
+| 232 homes, solar savings only | Middle home 21% high, 29% of homes within 10% | Sound, but leaves out the rate switch that comes with solar |
+| **232 homes, total bill drop** | **Middle home 3% low, 25% of homes within 10%** | **The one we show** |
+
+We show the last one for three reasons:
+
+1. **It is the number a homeowner sees.** Going solar means moving to EV-TOU-5, so the bill drops by the total.
+2. **It is fair to the shortcut.** By this measure the shortcut is not too high or too low for the middle home. The problem is that it cannot tell homes apart.
+3. **It does not depend on which home we picked.** The other measure gives the same conclusion: about the same share of homes land within 10%.
+
+We also tried it without the 71 homes that use less power in a year than the solar makes. The shortcut was within 10% for 31% of the 161 left. (Q6e)
+
+**Limits.** These are modeled homes of one type: owner-occupied houses in the city of San Diego with gas heat and central air. All get the same 5 kW system. Homes that make more power than they use in a year may get a small extra payment that is left out. The shortcut uses one common set of guesses, and a careful user could enter better ones.
+
+### One home in detail
+
+For the sample home, **the average-bill shortcut says 5 kW of solar saves this home $2,254.79 a year. The hour-by-hour model says solar saves $1,728.08. The shortcut is $526.71 too high, or 30%.** (Q6a)
 
 The shortcut values solar used at home at the home's average price (its yearly bill divided by its kWh). It guesses that 40% is used at home and that exports earn 8 cents.
 

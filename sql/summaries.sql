@@ -103,3 +103,80 @@ FROM gap_steps;
 SELECT 'Q7' AS query, "case", before, after_solar, solar_saves, total_saves,
        credits_earned, credits_left_over
 FROM sensitivity;
+
+-- Q6c. All matching homes: the shortcut against both ways to count savings.
+WITH compared AS (
+    SELECT 'total bill drop' AS measure, shortcut, model_total AS model FROM many_homes
+    UNION ALL
+    SELECT 'solar only', shortcut, model_solar_only FROM many_homes
+)
+SELECT 'Q6c' AS query, measure, count(*) AS homes,
+       round(min(shortcut)) AS shortcut_low, round(max(shortcut)) AS shortcut_high,
+       round(min(model)) AS model_low, round(max(model)) AS model_high,
+       round(100 * median(shortcut / model - 1)) AS middle_percent_off,
+       round(100 * min(shortcut / model - 1)) AS lowest_percent_off,
+       round(100 * max(shortcut / model - 1)) AS highest_percent_off,
+       round(100 * avg((abs(shortcut / model - 1) <= 0.10)::INTEGER)) AS percent_within_10
+FROM compared
+GROUP BY measure
+ORDER BY measure DESC;
+
+-- Q6d. Homes in four equal groups, from lowest to highest yearly use.
+WITH grouped AS (
+    SELECT *, ntile(4) OVER (ORDER BY kwh_used) AS use_group FROM many_homes
+)
+SELECT 'Q6d' AS query, use_group, count(*) AS homes,
+       round(median(kwh_used)) AS kwh_used,
+       round(100 * median(share_used_at_home)) AS percent_used_at_home,
+       round(median(shortcut)) AS shortcut,
+       round(median(model_total)) AS model_total,
+       round(median(shortcut - model_total)) AS shortcut_minus_model
+FROM grouped
+GROUP BY use_group
+ORDER BY use_group;
+
+-- Q6e. Does it hold without the homes that use less than the solar makes?
+SELECT 'Q6e' AS query, count(*) AS homes,
+       round(min(shortcut)) AS shortcut_low, round(max(shortcut)) AS shortcut_high,
+       round(min(model_total)) AS model_low, round(max(model_total)) AS model_high,
+       round(100 * avg((abs(shortcut / model_total - 1) <= 0.10)::INTEGER)) AS percent_within_10
+FROM many_homes
+WHERE kwh_used >= (SELECT sum(kwh_produced) FROM solar_hourly WHERE system_kw = 5);
+
+-- Q6f. Why homes differ: the lowest-use quarter against the highest-use quarter.
+WITH grouped AS (
+    SELECT *, ntile(4) OVER (ORDER BY kwh_used) AS use_group FROM many_homes
+)
+SELECT 'Q6f' AS query,
+       CASE use_group WHEN 1 THEN 'lowest use' ELSE 'highest use' END AS homes,
+       round(avg(kwh_used)) AS kwh_used,
+       round(100 * avg(share_used_at_home)) AS percent_used_at_home,
+       round(avg(model_solar_only)) AS from_solar,
+       round(avg(model_total - model_solar_only)) AS from_rate_switch,
+       round(avg(model_total)) AS total,
+       round(avg(shortcut)) AS shortcut
+FROM grouped
+WHERE use_group IN (1, 4)
+GROUP BY use_group
+ORDER BY use_group;
+
+-- Q6g. A better quick guess: a straight line from yearly kWh to savings.
+-- It is fitted on every other home and tested only on the homes left out.
+WITH numbered AS (
+    SELECT *, row_number() OVER (ORDER BY home_id) % 2 AS is_test FROM many_homes
+),
+line AS (
+    SELECT round(regr_intercept(model_total, kwh_used), 0) AS start,
+           round(regr_slope(model_total, kwh_used), 3) AS per_kwh
+    FROM numbered WHERE is_test = 0
+)
+SELECT 'Q6g' AS query, start, per_kwh, count(*) AS homes_tested,
+       round(100 * avg((abs((start + per_kwh * kwh_used) / model_total - 1) <= 0.10)::INTEGER))
+           AS better_guess_percent_within_10,
+       round(100 * avg((abs(shortcut / model_total - 1) <= 0.10)::INTEGER))
+           AS shortcut_percent_within_10,
+       round(median(abs(start + per_kwh * kwh_used - model_total))) AS better_guess_middle_miss,
+       round(median(abs(shortcut - model_total))) AS shortcut_middle_miss
+FROM numbered, line
+WHERE is_test = 1
+GROUP BY start, per_kwh;

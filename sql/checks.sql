@@ -158,6 +158,52 @@ comparison AS (
             WHERE abs(g.end_value - any_value(y.before - y.after)) > 0.01) AS bad_end
     FROM sensitivity AS s, year_bills AS y
 ),
+home_months AS (
+    -- Rebuild every home's bills in SQL. Lines are not rounded here, so the
+    -- yearly totals can differ by a few cents.
+    SELECT h.home_id, month(h.timestamp_local) AS month,
+           count(DISTINCT h.timestamp_local::DATE) AS days,
+           sum(h.kwh_used) AS kwh,
+           sum(h.kwh_used * d.price_per_kwh) AS old_energy,
+           sum(greatest(h.kwh_used - s.kwh_produced, 0) * v.price_per_kwh) AS new_energy,
+           sum(greatest(s.kwh_produced - h.kwh_used, 0)
+               * (e.generation_credit_per_kwh + e.delivery_credit_per_kwh)) AS credits
+    FROM homes_load_hourly AS h
+    JOIN solar_hourly AS s ON s.timestamp_utc = h.timestamp_utc AND s.system_kw = 5
+    JOIN import_price_hourly AS d ON d.timestamp_utc = h.timestamp_utc AND d.rate = 'TOU-DR1'
+    JOIN import_price_hourly AS v ON v.timestamp_utc = h.timestamp_utc AND v.rate = 'EV-TOU-5'
+    JOIN export_credit_hourly AS e ON e.timestamp_utc = h.timestamp_utc AND e.vintage = 2026
+    GROUP BY ALL
+),
+baseline AS (
+    -- January 1, April 1, June 1 and August 1, 2026 rate sheets.
+    SELECT month,
+           CASE WHEN month <= 3 THEN 0.10905 WHEN month <= 5 THEN 0.10892
+                WHEN month <= 7 THEN 0.10663 ELSE 0.10702 END AS credit,
+           1.3 * CASE WHEN month BETWEEN 6 AND 10 THEN 9.0 ELSE 9.2 END AS kwh_per_day
+    FROM range(1, 13) AS months(month)
+),
+home_years AS (
+    SELECT home_id,
+           1.0578 * sum(old_energy - credit * least(kwh, kwh_per_day * days)
+                        + 0.79343 * days) AS before,
+           1.0578 * sum(new_energy - credits + 0.79343 * days) AS after
+    FROM home_months JOIN baseline USING (month)
+    GROUP BY home_id
+),
+home_checks AS (
+    SELECT count(*) AS homes,
+           count(*) FILTER (WHERE abs(m.before - y.before) > 0.25) AS bad_before,
+           -- Leftover credits are ignored in this SQL, so allow up to $5.
+           count(*) FILTER (WHERE abs(m.after - y.after) > 5) AS bad_after
+    FROM many_homes AS m JOIN home_years AS y USING (home_id)
+),
+sample_check AS (
+    SELECT count(*) AS bad_sample
+    FROM many_homes AS m, sensitivity AS s, method_gap AS g
+    WHERE m.home_id = 98825 AND s."case" LIKE 'Base%' AND g.method = 'Average bill'
+      AND (abs(m.model_total - s.total_saves) > 0.01 OR abs(m.shortcut - g.savings) > 0.01)
+),
 checks AS (
     -- 2026 and 2027 are not leap years, so each has 8,760 hours.
     SELECT table_name, slice, '1. row count' AS check_name,
@@ -216,6 +262,14 @@ checks AS (
     SELECT 'sensitivity', 'base case', '23. matches the bills', 0, bad_base FROM comparison
     UNION ALL
     SELECT 'gap_steps', 'average bill', '24. ends at the model', 0, bad_end FROM comparison
+    UNION ALL
+    SELECT 'many_homes', 'all homes', '25. home count', 232, homes FROM home_checks
+    UNION ALL
+    SELECT 'many_homes', 'all homes', '26. old bills match SQL', 0, bad_before FROM home_checks
+    UNION ALL
+    SELECT 'many_homes', 'all homes', '27. solar bills match SQL', 0, bad_after FROM home_checks
+    UNION ALL
+    SELECT 'many_homes', 'sample home', '28. matches question 6', 0, bad_sample FROM sample_check
 )
 SELECT
     table_name,

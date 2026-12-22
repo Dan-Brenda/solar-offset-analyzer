@@ -2,13 +2,23 @@
 
 Most solar calculators guess from your average bill. This one rebuilds the bill hour by hour and shows how far off that guess is.
 
-It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
+**New to solar or coding? Start with [the project in plain English](docs/explained.md).**
+
+It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego, plus a 232-home comparison, on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
 **Status:** Phase 4, method gap and sensitivity, is built. Questions 1, 2, 6 and 7 are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. System sizes and batteries come next.
 
 ## Main finding so far
 
-For one modeled San Diego home, the average-bill shortcut overstates what 5 kW of solar saves by 30%: $2,255 a year against $1,728 from the hour-by-hour model. The biggest reason is price. The shortcut values solar at the home's old average price, which includes the fixed charge and expensive evening hours that solar mostly does not replace. Three public calculators gave answers from $1,587 to $3,775 for the same home.
+**The average-bill shortcut gives every home about the same answer.** For 232 modeled San Diego homes with the same 5 kW solar system, it said $2,102 to $2,315 a year. The hour-by-hour model said $1,089 to $4,996. The shortcut was within 10% of the model for only 25% of the homes.
+
+![Scatter chart of 232 homes. The shortcut stays near $2,200 for every home while the model runs from about $1,100 to $5,000.](docs/many_homes.svg)
+
+**Why:** the shortcut uses the bill only to get an average price, so how much power the home uses drops out of the math. It is too high for homes that use less power and too low for homes that use more.
+
+**A better quick guess:** adding one number from the bill, yearly kWh, put 89% of homes within 10% of the model, against 27% for the shortcut. That was tested on 116 homes the new guess had not seen. It fits these modeled homes only. [Details](docs/findings.md#a-better-quick-guess).
+
+Savings here are the drop in the whole bill, including the required move to SDG&E's solar rate. [Why we show this number](docs/findings.md#which-number-to-show-and-why).
 
 ## The seven questions
 
@@ -44,6 +54,8 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe scripts\build_baseline.py
 .\.venv\Scripts\python.exe scripts\build_solar.py
 .\.venv\Scripts\python.exe scripts\build_comparison.py
+.\.venv\Scripts\python.exe scripts\download_homes.py
+.\.venv\Scripts\python.exe scripts\build_many_homes.py
 .\.venv\Scripts\python.exe scripts\run_checks.py
 .\.venv\Scripts\python.exe -m pytest
 ```
@@ -57,7 +69,6 @@ The repo and the public app use a modeled sample home only. Real meter data is n
 - PG&E on E-ELEC and SCE on TOU-D-PRIME
 - A user's own Green Button file, run locally
 - A smarter battery rule
-- Run the shortcut comparison on many homes, to see whether its errors cancel or grow
 
 ## Data credit
 
