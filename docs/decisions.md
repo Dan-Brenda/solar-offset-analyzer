@@ -43,6 +43,12 @@ Every modeling choice and its reason.
 | 2026-12-22 | Unused credits carry to the next month. The year starts on January 1 with none | Schedule NBT, Special Conditions 3d and 3f. A real home's year starts when its system is approved. For 5 kW it makes no difference, because no credits are left over. |
 | 2026-12-22 | The city franchise fee is figured after export credits | The schedule applies it to the monthly billing. The order is our reading. If the fee came before credits, the solar bill would be $9.19 a year higher. |
 | 2026-12-22 | No payment for yearly extra power | The home uses more than the 5 kW system makes, so there is none. |
+| 2026-12-22 | The average-bill shortcut uses the home's own average price on TOU-DR1, 40% used at home, and 8 cents for exports | The average price is what a calculator gets from a bill. The other two numbers are calculator A's settings for SDG&E. |
+| 2026-12-22 | Three public calculators are compared, using the formulas and SDG&E settings on their own pages | This keeps the shortcut real instead of made up. They were found by searching, so they are examples, not a survey of all calculators. |
+| 2026-12-22 | All methods use the same yearly solar, 8,579 kWh | This compares the savings method only, not the solar estimate. |
+| 2026-12-22 | The gap is shown against solar savings and against the total bill change | The shortcut does not say which one it means, and a homeowner would likely read it as the total. |
+| 2026-12-22 | 2027 export credits are moved to the 2026 calendar by month, day type and hour | SDG&E sets one price for each. This keeps weekday prices on weekdays. |
+| 2026-12-22 | The 5% case raises every import price, the baseline credit and the daily charge, but not export credits | Export credits are locked in by vintage. |
 
 ## Still to decide
 

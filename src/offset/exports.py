@@ -12,6 +12,7 @@ import zipfile
 import pandas as pd
 
 from offset.load import LOCAL_ZONE, check_hours
+from offset.rates import holidays
 
 # The start of the RIN column says which part of the credit a row holds.
 PARTS = {
@@ -79,3 +80,38 @@ def tidy_exports(raw, vintage, year):
             "delivery_credit_per_kwh": wide["delivery_credit_per_kwh"].to_numpy(),
         }
     )
+
+
+def label_hours(local):
+    """SDG&E's price labels: month, weekend or holiday, and hour."""
+    dates = local.dt.date
+    days_off = set().union(*[holidays(year) for year in local.dt.year.unique()])
+    return pd.DataFrame(
+        {
+            "month": local.dt.month,
+            "day_off": (local.dt.day_of_week >= 5) | dates.isin(days_off),
+            "hour": local.dt.hour,
+        }
+    )
+
+
+def credits_on_calendar(credits, hours):
+    """Put one year's export credits on another year's calendar.
+
+    SDG&E sets one price per month, day type and hour, so the prices can move
+    to any year without mixing up weekdays and weekends.
+    """
+    values = ["generation_credit_per_kwh", "delivery_credit_per_kwh"]
+    labels = ["month", "day_off", "hour"]
+    source = label_hours(credits["timestamp_local"]).join(credits[values])
+    groups = source.groupby(labels)[values]
+    if (groups.nunique() > 1).any().any():
+        raise ValueError("a label has more than one price")
+    table = groups.first().reset_index()
+
+    target = hours[["timestamp_utc", "timestamp_local"]].reset_index(drop=True)
+    target = target.join(label_hours(target["timestamp_local"]))
+    moved = target.merge(table, on=labels, how="left", validate="many_to_one")
+    if moved[values].isna().any().any():
+        raise ValueError("an hour has no export credit")
+    return moved.drop(columns=labels)

@@ -76,3 +76,30 @@ SELECT 'Q2c' AS query,
        round(switched - after - from_exports, 2) AS of_which_used_at_home,
        round(after, 2) AS after
 FROM years;
+
+-- Q6a. The shortcut, worked out again in SQL, against the model.
+WITH solar AS (
+    SELECT sum(kwh_produced) AS made FROM flows_hourly WHERE scenario = 'solar 5 kW'
+)
+SELECT 'Q6a' AS query, method,
+       round(made * self_use_share * price_per_kwh
+             + made * (1 - self_use_share) * export_price_per_kwh, 2) AS shortcut,
+       model_solar_only,
+       round(100 * (savings / model_solar_only - 1)) AS percent_off_solar_only,
+       model_total,
+       round(100 * (savings / model_total - 1)) AS percent_off_total
+FROM method_gap, solar
+ORDER BY method;
+
+-- Q6b. Why the average-bill shortcut differs, one swap at a time.
+SELECT 'Q6b' AS query, step,
+       round(shortcut_value, 3) AS shortcut_value,
+       round(model_value, 3) AS model_value,
+       round(change, 2) AS change,
+       round(savings, 2) AS savings
+FROM gap_steps;
+
+-- Q7. What if?
+SELECT 'Q7' AS query, "case", before, after_solar, solar_saves, total_saves,
+       credits_earned, credits_left_over
+FROM sensitivity;

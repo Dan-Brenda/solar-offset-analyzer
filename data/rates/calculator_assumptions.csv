@@ -1,0 +1,5 @@
+method,self_use_share,price_per_kwh,export_price_per_kwh,source
+Average bill,0.40,,0.08,"The home's own yearly bill divided by its kWh. Self-use share and export price from calculator A"
+Calculator A,0.40,0.38,0.08,https://solarsizecalculator.com/us/california-nem-3-calculator/
+Calculator B,0.35,0.38,0.08,https://www.surgepv.com/tools/nem-version-comparison-calculator
+Calculator C,1.00,0.44,0.00,https://solar-calc.lifeofabit.com/san-diego-ca-solar-savings/

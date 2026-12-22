@@ -41,8 +41,47 @@ Not answered yet.
 
 ## 6. Method gap
 
-Not answered yet.
+**The average-bill shortcut says 5 kW of solar saves this home $2,254.79 a year. The hour-by-hour model says solar saves $1,728.08. The shortcut is $526.71 too high, or 30%.** (Q6a)
+
+The shortcut values solar used at home at the home's average price (its yearly bill divided by its kWh). It guesses that 40% is used at home and that exports earn 8 cents.
+
+Real calculators give very different answers for the same home and the same 5 kW system:
+
+| Method | Yearly savings | Against solar only ($1,728.08) | Against solar and rate switch ($2,127.22) |
+|---|---|---|---|
+| Average bill | $2,254.79 | 30% high | 6% high |
+| Calculator A | $1,715.82 | 1% low | 19% low |
+| Calculator B | $1,587.13 | 8% low | 25% low |
+| Calculator C | $3,774.80 | 118% high | 77% high |
+
+**Why the average-bill shortcut differs.** Each step swaps one guess for the model's value. (Q6b)
+
+| Step | Shortcut's guess | Model | Change |
+|---|---|---|---|
+| Share of solar used at home | 40% | 45% | +$183.18 |
+| Price of the power solar replaces | $0.537 | $0.407 | -$498.37 |
+| Export price | $0.080 | $0.035 | -$211.52 |
+| **Solar savings** | | **$1,728.08** | |
+| Rate switch, which the shortcut leaves out | | | +$399.14 |
+| **Total change in the bill** | | **$2,127.22** | |
+
+The biggest error is the price, for three reasons. The average price comes from the old rate, TOU-DR1, which costs more overall than the rate the home moves to. It includes the fixed daily charge, which solar does not reduce. And it includes the expensive 4 to 9 p.m. hours, while much of the solar replaces cheaper daytime power.
+
+**A close answer is not a good method.** Calculator A lands within 1% on solar savings, but it uses a power price and an export price that are both wrong for this home. Its errors cancel out here. One home cannot show whether they would cancel for others.
+
+Calculators A, B and C are public web calculators, run with their own SDG&E settings as read on 2026-12-22. All three use the model's solar production, so only the savings method differs. The links are in `data/rates/calculator_assumptions.csv`.
 
 ## 7. Sensitivity
 
-Not answered yet.
+**The export vintage matters more than a 5% rate increase.** (Q7)
+
+| Case | Export credits | Solar saves | Total saves |
+|---|---|---|---|
+| Base: 2026 vintage, 2026 credits | $159.02 | $1,728.08 | $2,127.22 |
+| 2026 vintage, 2027 credits | $153.47 | $1,722.19 | $2,121.33 |
+| 2027 vintage, 2027 credits | $337.09 | $1,916.42 | $2,315.56 |
+| Rates 5% higher | $159.02 | $1,806.22 | $2,225.19 |
+
+- **Vintage:** in the same year, 2027, a 2027 system saves $194.23 more than a 2026 system. Its export credits are more than twice as high. The two vintages can only be compared in 2027, the first year both cover.
+- **Rates 5% higher:** solar saves $78.14 more a year. Every price the home pays goes up 5%, and export credits stay the same.
+- 2027 import rates were not published yet, so every case uses 2026 import rates.

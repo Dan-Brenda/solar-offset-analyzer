@@ -4,7 +4,11 @@ Most solar calculators guess from your average bill. This one rebuilds the bill 
 
 It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
-**Status:** Phase 3, solar bill, is built. Questions 1 and 2 are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. The average-bill comparison comes next.
+**Status:** Phase 4, method gap and sensitivity, is built. Questions 1, 2, 6 and 7 are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. System sizes and batteries come next.
+
+## Main finding so far
+
+For one modeled San Diego home, the average-bill shortcut overstates what 5 kW of solar saves by 30%: $2,255 a year against $1,728 from the hour-by-hour model. The biggest reason is price. The shortcut values solar at the home's old average price, which includes the fixed charge and expensive evening hours that solar mostly does not replace. Three public calculators gave answers from $1,587 to $3,775 for the same home.
 
 ## The seven questions
 
@@ -39,6 +43,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe scripts\download_solar.py
 .\.venv\Scripts\python.exe scripts\build_baseline.py
 .\.venv\Scripts\python.exe scripts\build_solar.py
+.\.venv\Scripts\python.exe scripts\build_comparison.py
 .\.venv\Scripts\python.exe scripts\run_checks.py
 .\.venv\Scripts\python.exe -m pytest
 ```
@@ -52,6 +57,7 @@ The repo and the public app use a modeled sample home only. Real meter data is n
 - PG&E on E-ELEC and SCE on TOU-D-PRIME
 - A user's own Green Button file, run locally
 - A smarter battery rule
+- Run the shortcut comparison on many homes, to see whether its errors cancel or grow
 
 ## Data credit
 

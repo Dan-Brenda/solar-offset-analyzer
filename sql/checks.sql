@@ -140,6 +140,24 @@ ledger_checks AS (
     JOIN sql_credits AS s USING (scenario, month)
     GROUP BY l.scenario
 ),
+year_bills AS (
+    SELECT sum(total) FILTER (WHERE scenario = 'no solar' AND rate = 'TOU-DR1') AS before,
+           sum(total) FILTER (WHERE scenario = 'no solar' AND rate = 'EV-TOU-5') AS switched,
+           sum(total) FILTER (WHERE scenario = 'solar 5 kW') AS after
+    FROM bill_monthly
+),
+comparison AS (
+    -- The comparison must start and end on the same bills as the rest.
+    SELECT count(*) FILTER (
+               WHERE s."case" LIKE 'Base%'
+                 AND (abs(s.before - y.before) > 0.001
+                      OR abs(s.after_rate_switch - y.switched) > 0.001
+                      OR abs(s.after_solar - y.after) > 0.001)
+           ) AS bad_base,
+           (SELECT count(*) FROM (SELECT last(savings) AS end_value FROM gap_steps) AS g
+            WHERE abs(g.end_value - any_value(y.before - y.after)) > 0.01) AS bad_end
+    FROM sensitivity AS s, year_bills AS y
+),
 checks AS (
     -- 2026 and 2027 are not leap years, so each has 8,760 hours.
     SELECT table_name, slice, '1. row count' AS check_name,
@@ -194,6 +212,10 @@ checks AS (
     SELECT 'credit_ledger', slice, '21. balances add up', 0, bad_balance FROM ledger_checks
     UNION ALL
     SELECT 'credit_ledger', slice, '22. never overspent', 0, overspent FROM ledger_checks
+    UNION ALL
+    SELECT 'sensitivity', 'base case', '23. matches the bills', 0, bad_base FROM comparison
+    UNION ALL
+    SELECT 'gap_steps', 'average bill', '24. ends at the model', 0, bad_end FROM comparison
 )
 SELECT
     table_name,

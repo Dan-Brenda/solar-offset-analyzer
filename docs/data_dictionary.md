@@ -89,6 +89,16 @@ One row per month and kind of credit (`generation` or `delivery`). Built by `scr
 | `used` | The smaller of `opening` + `earned` and `charges`. |
 | `closing` | What carries forward. |
 
+## Comparison tables
+
+Built by `scripts/build_comparison.py`.
+
+| Table | One row per | What it holds |
+|---|---|---|
+| `method_gap` | method | The shortcut's inputs and yearly savings, next to the model's |
+| `gap_steps` | step | How savings change as each guess is swapped for the model's value |
+| `sensitivity` | what-if case | Yearly bills, savings and credits |
+
 ## Rate files in `data/rates/`
 
-Copied from SDG&E's rate sheets. `sdge_energy_rates_2026.csv` has every price part per kWh. `sdge_daily_charges_2026.csv` has the Base Services Charge per day and the baseline credit per kWh, for Phase 2.
+Copied from SDG&E's rate sheets. `sdge_energy_rates_2026.csv` has every price part per kWh. `sdge_daily_charges_2026.csv` has the Base Services Charge per day and the baseline credit per kWh. `calculator_assumptions.csv` has the public calculators' settings; a blank price means the home's own average price.

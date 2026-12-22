@@ -12,9 +12,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from offset.bill import bill_lines, monthly_totals  # noqa: E402
-from offset.credits import credit_ledger  # noqa: E402
-from offset.flows import solar_flows  # noqa: E402
+from offset.scenario import solar_case  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 SCENARIO = "solar 5 kW"
@@ -36,25 +34,20 @@ def replace_scenario(name, new):
 
 
 def main():
+    use = read("load_hourly")
     solar = read("solar_hourly")
-    flows = solar_flows(read("load_hourly"), solar[solar["system_kw"] == 5], SCENARIO)
-    flows.to_parquet(PROCESSED / "flows_hourly.parquet", index=False)
-
+    solar = solar[solar["system_kw"] == 5]
     prices = read("import_price_hourly")
     prices = prices[prices["rate"] == RATE]
     credits = read("export_credit_hourly")
     credits = credits[credits["vintage"] == VINTAGE]
-    credits = credits[credits["timestamp_utc"].isin(flows["timestamp_utc"])]
-    ledger = credit_ledger(flows, prices, credits)
-    ledger.insert(0, "scenario", SCENARIO)
-    ledger.to_parquet(PROCESSED / "credit_ledger.parquet", index=False)
-
-    use = flows[["timestamp_utc", "imported"]].rename(columns={"imported": "kwh"})
+    credits = credits[credits["timestamp_utc"].isin(use["timestamp_utc"])]
     daily = pd.read_csv(ROOT / "data" / "rates" / "sdge_daily_charges_2026.csv")
-    lines = bill_lines(use, prices, daily, ledger)
-    lines.insert(0, "scenario", SCENARIO)
+
+    flows, ledger, lines, new = solar_case(use, solar, prices, credits, daily, SCENARIO)
+    flows.to_parquet(PROCESSED / "flows_hourly.parquet", index=False)
+    ledger.to_parquet(PROCESSED / "credit_ledger.parquet", index=False)
     replace_scenario("bill_lines", lines)
-    new = monthly_totals(lines, SCENARIO)
     totals = replace_scenario("bill_monthly", new)
 
     print(f"{RATE}, {SCENARIO}")
