@@ -6,7 +6,15 @@ One row per input. Fill in the version and download date when the file is downlo
 |---|---|---|---|---|
 | Household load (sample) | [NREL ResStock](https://resstock.nrel.gov/datasets) | not yet | not yet | not yet |
 | Hourly solar production | [PVWatts V8 API](https://developer.nlr.gov/docs/solar/pvwatts/v8/) | not yet | not yet | not yet |
-| Hourly export credits | [SDG&E Solar Billing Plan export pricing](https://www.sdge.com/node/25561) | not yet | not yet | not yet |
-| EV-TOU-5 rate structure | [OpenEI Utility Rate Database](https://openei.org/wiki/Utility_Rate_Database) | not yet | not yet | not yet |
-| EV-TOU-5 tariff sheet (final word on rates) | SDG&E, link to be added in Phase 1 | not yet | not yet | not yet |
+| Hourly export credits, vintage 2026 | [SDG&E Solar Billing Plan export pricing](https://www.sdge.com/solar/solar-billing-plan/export-pricing), "Legacy 2026 Export Pricing" | NBT26, CSV dated 2025-08-01 | 2026-12-22 | `sdge_exports/sdge_export_vintage_2026.zip` |
+| Hourly export credits, vintage 2027 | Same page, "Legacy 2027 Export Pricing" | NBT27, CSV dated 2026-10-26 | 2026-12-22 | `sdge_exports/sdge_export_vintage_2027.zip` |
+| TOU-DR1 prices | [SDG&E total electric rates](https://www.sdge.com/total-electric-rates), "Schedule TOU-DR1 Total Rates Table" | Four sheets, effective 1/1, 4/1, 6/1 and 8/1/2026 | 2026-12-22 | `sdge_rates/` |
+| EV-TOU-5 prices | [SDG&E total electric rates](https://www.sdge.com/total-electric-rates), "Schedule EV-TOU-5 Total Rates Table" | Four sheets, effective 1/1, 4/1, 6/1 and 8/1/2026 | 2026-12-22 | `sdge_rates/` |
+| Time-of-use hours now in effect | [SDG&E EV plans page](https://www.sdge.com/residential/pricing-plans/about-our-pricing-plans/electric-vehicle-plans) and [TOU-DR1 page](https://www.sdge.com/whenmatters) | Read 2026-12-22 | web page | none |
+| Time-of-use hours before May 1, 2026 | [Schedule TOU-DR1](https://www.sdge.com/sites/default/files/elec_elec-scheds_tou-dr1.pdf), Sheet 4 | Posted copy is from 2018, used for hours only | web page | none |
+| Midday window change on May 1, 2026 | [SDG&E announcement](https://sdgetoday.com/NewSuperPeakHours) | Read 2026-12-22 | web page | none |
+| Holidays | [SDG&E Electric Rule 1](https://www.sdge.com/sites/default/files/elec_elec-rules_erule1.pdf) | Read 2026-12-22 | web page | none |
+| Seasons | [Schedule EECC](https://www.sdge.com/sites/default/files/elec_elec-scheds_eecc.pdf) | Posted copy is from 2018, used for season dates only | web page | none |
 | Required rate for solar customers | [CPUC net billing page](https://cpuc.ca.gov/nem) | not yet | not yet | not yet |
+
+Raw files are in `data/raw/`, which is not committed. The exact links and SHA-256 fingerprints are in `scripts/download_exports.py` and `scripts/download_rates.py`. The plan's OpenEI rate database was not needed, because the prices come straight from SDG&E's sheets.

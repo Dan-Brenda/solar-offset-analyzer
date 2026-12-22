@@ -1,12 +1,45 @@
 # Data dictionary
 
-The first five tables have one row per hour. `bill_monthly` has one row per month and scenario. These are planned tables; types and notes are added as each is built.
+The first five tables have one row per hour. `bill_monthly` has one row per month and scenario. These are planned tables; types and notes are added as each is built. Built so far: `export_credit_hourly` and `import_price_hourly`.
 
 | Table | Columns | Unit |
 |---|---|---|
 | `load_hourly` | timestamp_local, kwh_used | kWh |
 | `solar_hourly` | timestamp_local, kwh_produced (per system size) | kWh |
-| `import_price_hourly` | timestamp_local, tou_period, price_per_kwh | $/kWh |
-| `export_credit_hourly` | timestamp_local, vintage, credit_per_kwh | $/kWh |
+| `import_price_hourly` | timestamp_utc, timestamp_local, rate, season, tou_period, price_per_kwh, generation_per_kwh, delivery_per_kwh, nonbypassable_per_kwh | $/kWh |
+| `export_credit_hourly` | timestamp_utc, timestamp_local, vintage, generation_credit_per_kwh, delivery_credit_per_kwh | $/kWh |
 | `flows_hourly` | timestamp_local, scenario, self_used, exported, imported, battery_soc | kWh |
-| `bill_monthly` | month, scenario, energy_charges, export_credits, fixed_charges, total | $ |
+| `bill_monthly` | month, scenario, rate, energy_charges, nonbypassable_charges, credits_earned, credits_used, credits_rolled_over, fixed_charges, total | $ |
+
+## export_credit_hourly
+
+One row per hour, vintage and calendar year. Built by `scripts/download_exports.py`.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `timestamp_utc` | timestamp | Start of the hour in UTC. Never repeats or skips, so use it to join tables. |
+| `timestamp_local` | timestamp | Start of the hour on a San Diego clock. One hour is skipped in March and one repeats in November. |
+| `vintage` | integer | The year the solar application was filed. It sets which price file applies. |
+| `generation_credit_per_kwh` | decimal | Credit for the energy itself. |
+| `delivery_credit_per_kwh` | decimal | Credit for the value to the grid wires. |
+
+Years held: vintage 2026 has 2026 and 2027. Vintage 2027 has 2027. The shared year, 2027, is for comparing the two vintages.
+
+## import_price_hourly
+
+One row per hour of 2026 for each rate. Built by `scripts/download_rates.py`.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `timestamp_utc`, `timestamp_local` | timestamp | Same as in `export_credit_hourly`. |
+| `rate` | text | `TOU-DR1` or `EV-TOU-5`. |
+| `season` | text | `summer` is June 1 to October 31. `winter` is the rest. |
+| `tou_period` | text | `on_peak`, `off_peak` or `super_off_peak`. |
+| `price_per_kwh` | decimal | Total price before the baseline credit, the daily charge and city fees. |
+| `generation_per_kwh` | decimal | The part for the energy itself. |
+| `delivery_per_kwh` | decimal | Everything else. Generation plus delivery equals the price. |
+| `nonbypassable_per_kwh` | decimal | The part of delivery that export credits can never pay for. |
+
+## Rate files in `data/rates/`
+
+Copied from SDG&E's rate sheets. `sdge_energy_rates_2026.csv` has every price part per kWh. `sdge_daily_charges_2026.csv` has the Base Services Charge per day and the baseline credit per kWh, for Phase 2.

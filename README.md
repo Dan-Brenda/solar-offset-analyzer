@@ -1,27 +1,27 @@
 # Solar Offset Analyzer
 
-Most solar calculators guess from your average bill. This one rebuilds the bill from hourly meter data, so the savings estimate reconciles.
+Most solar calculators guess from your average bill. This one rebuilds the bill hour by hour and shows how far off that guess is.
 
-It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one sample San Diego home on SDG&E's EV-TOU-5 rate.
+It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
-**Status:** Phase 0, setup. No results yet.
+**Status:** Phase 1, data in. Export credits and import prices are loaded and checked. No bill results yet.
 
 ## The seven questions
 
-1. **Baseline:** What is the home's yearly bill on EV-TOU-5 with no solar, by month and by time-of-use period?
-2. **Solar only:** With a given system size, how much solar is used in the home, how much is exported, what are the export credits worth, and what is the new bill?
+1. **Baseline:** What is the home's yearly bill with no solar, by month and by time-of-use period, on its likely rate before solar (TOU-DR1) and on EV-TOU-5?
+2. **Solar only:** With a given system size, how much solar is used in the home, how much is exported, what are the export credits worth, and what is the new bill? How much of the change comes from the rate switch, and how much from solar?
 3. **Sizing:** Across system sizes, where do the savings per added kW start to fall off?
 4. **Battery:** With a simple rule (charge from extra solar, discharge from 4 to 9 p.m.), how much more does a battery save?
 5. **Timing:** Which hours and months create most of the savings, and which exports are worth almost nothing?
 6. **Method gap:** How far off is the average-bill shortcut most free calculators use, compared with the interval model?
-7. **Sensitivity:** How much do the answers move with a different export-rate vintage or a 5% rate increase?
+7. **Sensitivity:** How much do the answers move with the 2027 export-rate vintage instead of 2026, or with a 5% rate increase?
 
 Answers will go in [docs/findings.md](docs/findings.md), each tied to a query.
 
 ## How accuracy is handled
 
 - Every number traces to a source file, a query or a test. Sources are logged in [docs/sources.md](docs/sources.md).
-- One month's bill is calculated by hand in Excel and must match the code to the cent.
+- One month's bill is calculated by hand in Excel and must match the code to the cent. This shows the code follows our reading of the tariff. It does not show a match to a real bill.
 - Energy must balance every hour.
 - Every modeling choice and its reason is in [docs/decisions.md](docs/decisions.md).
 
@@ -33,6 +33,9 @@ py -m venv .venv
 Copy-Item .env.example .env
 # paste your two free API keys into .env, then:
 .\.venv\Scripts\python.exe scripts\check_setup.py
+.\.venv\Scripts\python.exe scripts\download_exports.py
+.\.venv\Scripts\python.exe scripts\download_rates.py
+.\.venv\Scripts\python.exe scripts\run_checks.py
 .\.venv\Scripts\python.exe -m pytest
 ```
 
