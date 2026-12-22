@@ -23,6 +23,13 @@ WITH all_hours AS (
            kwh_used IS NULL,
            kwh_used < 0
     FROM load_hourly
+    UNION ALL
+    SELECT 'solar_hourly',
+           system_kw::INTEGER || ' kW, ' || year(timestamp_local),
+           timestamp_utc, timestamp_local,
+           kwh_produced IS NULL,
+           kwh_produced < 0
+    FROM solar_hourly
 ),
 counts AS (
     SELECT
@@ -66,6 +73,21 @@ load_matched AS (
      AND i.timestamp_local = l.timestamp_local
      AND i.rate = 'TOU-DR1'
 ),
+solar_matched AS (
+    -- Every hour of solar must find its hour of home use.
+    SELECT s.system_kw::INTEGER || ' kW, 2026' AS slice,
+           count(*) AS hours,
+           -- The sun is never up from 9 p.m. to 5 a.m. in San Diego.
+           count(*) FILTER (
+               WHERE s.kwh_produced > 0
+                 AND (hour(s.timestamp_local) >= 21 OR hour(s.timestamp_local) < 5)
+           ) AS night_hours
+    FROM solar_hourly AS s
+    JOIN load_hourly AS l
+      ON l.timestamp_utc = s.timestamp_utc
+     AND l.timestamp_local = s.timestamp_local
+    GROUP BY s.system_kw
+),
 checks AS (
     -- 2026 and 2027 are not leap years, so each has 8,760 hours.
     SELECT table_name, slice, '1. row count' AS check_name,
@@ -90,6 +112,10 @@ checks AS (
     SELECT 'import_price_hourly', slice, '9. joins to export credits', 8760, hours FROM matched
     UNION ALL
     SELECT 'load_hourly', slice, '10. joins to prices', 8760, hours FROM load_matched
+    UNION ALL
+    SELECT 'solar_hourly', slice, '11. joins to home use', 8760, hours FROM solar_matched
+    UNION ALL
+    SELECT 'solar_hourly', slice, '12. no solar at night', 0, night_hours FROM solar_matched
 )
 SELECT
     table_name,

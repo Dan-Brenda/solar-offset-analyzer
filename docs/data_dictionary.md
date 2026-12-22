@@ -1,11 +1,11 @@
 # Data dictionary
 
-The first five tables have one row per hour. `bill_monthly` has one row per month and scenario. These are planned tables; types and notes are added as each is built. Built so far: `export_credit_hourly`, `import_price_hourly` and `load_hourly`.
+The first five tables have one row per hour. `bill_monthly` has one row per month and scenario. These are planned tables; types and notes are added as each is built. Built so far: `export_credit_hourly`, `import_price_hourly`, `load_hourly` and `solar_hourly`.
 
 | Table | Columns | Unit |
 |---|---|---|
 | `load_hourly` | timestamp_utc, timestamp_local, kwh_used | kWh |
-| `solar_hourly` | timestamp_local, kwh_produced (per system size) | kWh |
+| `solar_hourly` | timestamp_utc, timestamp_local, system_kw, kwh_produced | kWh |
 | `import_price_hourly` | timestamp_utc, timestamp_local, rate, season, tou_period, price_per_kwh, generation_per_kwh, delivery_per_kwh, nonbypassable_per_kwh | $/kWh |
 | `export_credit_hourly` | timestamp_utc, timestamp_local, vintage, generation_credit_per_kwh, delivery_credit_per_kwh | $/kWh |
 | `flows_hourly` | timestamp_local, scenario, self_used, exported, imported, battery_soc | kWh |
@@ -48,6 +48,16 @@ One row per hour of 2026 for the sample home. Built by `scripts/download_load.py
 |---|---|---|
 | `timestamp_utc`, `timestamp_local` | timestamp | Same as in `export_credit_hourly`. |
 | `kwh_used` | decimal | All electricity the home uses in that hour, before any solar. |
+
+## solar_hourly
+
+One row per hour of 2026 for each system size. Built by `scripts/download_solar.py`.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `timestamp_utc`, `timestamp_local` | timestamp | Same as in `export_credit_hourly`. |
+| `system_kw` | decimal | Panel size in kW. Phase 1 has 5. |
+| `kwh_produced` | decimal | Usable solar energy made in that hour, after losses. |
 
 ## Rate files in `data/rates/`
 

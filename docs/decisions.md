@@ -26,14 +26,16 @@ Every modeling choice and its reason.
 | 2026-12-22 | ResStock times are read as Eastern Standard Time, marking the end of each 15 minutes | ResStock's README says so. |
 | 2026-12-22 | The home's habits already follow daylight saving time | ResStock's guide says both yes and no. In 60 San Diego homes, use moved one hour earlier in standard time right after the March change, so the answer is yes. |
 | 2026-12-22 | The load uses 2018 weather with 2026 prices | It is the weather year ResStock used. A hot spell in the load will not match the same day in the solar data. |
+| 2026-12-22 | The solar system is 5 kW on a fixed roof mount, facing south at a 20 degree tilt, with standard panels | A simple, common setup. The sample home faces south in ResStock. Phase 5 tries other sizes. |
+| 2026-12-22 | System losses are 14% | This is the usual PVWatts value. It covers wiring, dirt, small mismatches and downtime. There is no extra shading, and no yearly wear, because the model covers one year. |
+| 2026-12-22 | Solar uses the Miramar location | ResStock used the Miramar weather station for the sample home, so both are in the same area. |
+| 2026-12-22 | PVWatts' first hour is midnight to 1 a.m. on January 1, Pacific Standard Time | On 190 clear days, the middle of the sunlight lands within about 10 minutes of true solar noon. Any other reading would be off by about an hour. |
+| 2026-12-22 | Solar days keep their calendar date and use a typical weather year | The sun's path depends on the date. The typical year is not 2018 or 2026, so cloudy days do not line up with the home's use. This is a limit of version 1. |
 
 ## Still to decide
 
 | Topic | Phase |
 |---|---|
-| How the solar weather year lines up with 2026 | 1 |
-| Daylight saving hours in the solar data | 1 |
-| Solar system losses, tilt and direction | 1 |
 | Baseline allowance for the home (climate zone, heating type) | 2 |
 | City of San Diego franchise fee: apply it or not, and the current percentage | 2 |
 | Which charges are fixed | 2 |
