@@ -4,7 +4,9 @@ One row per input. Fill in the version and download date when the file is downlo
 
 | Input | Source | Version or effective date | Downloaded | Raw file |
 |---|---|---|---|---|
-| Household load (sample) | [NREL ResStock](https://resstock.nrel.gov/datasets) | not yet | not yet | not yet |
+| Household load (sample) | [NREL ResStock](https://resstock.nrel.gov/datasets), home 98825 | 2025 Release 1, 2018 weather, baseline (upgrade 0) | 2026-12-22 | `resstock/98825-0.parquet` |
+| List of California homes, used to choose the sample | Same release | 2025 Release 1, baseline | 2026-12-22 | `resstock/CA_upgrade0.parquet` |
+| Typical SDG&E use, 400 kWh a month | [SDG&E rate change alert](https://www.sdge.com/sites/default/files/August%202026%20Electric%20Rate%20Change%20Alert.pdf) | August 2026 | web page | none |
 | Hourly solar production | [PVWatts V8 API](https://developer.nlr.gov/docs/solar/pvwatts/v8/) | not yet | not yet | not yet |
 | Hourly export credits, vintage 2026 | [SDG&E Solar Billing Plan export pricing](https://www.sdge.com/solar/solar-billing-plan/export-pricing), "Legacy 2026 Export Pricing" | NBT26, CSV dated 2025-08-01 | 2026-12-22 | `sdge_exports/sdge_export_vintage_2026.zip` |
 | Hourly export credits, vintage 2027 | Same page, "Legacy 2027 Export Pricing" | NBT27, CSV dated 2026-10-26 | 2026-12-22 | `sdge_exports/sdge_export_vintage_2027.zip` |
@@ -17,4 +19,4 @@ One row per input. Fill in the version and download date when the file is downlo
 | Seasons | [Schedule EECC](https://www.sdge.com/sites/default/files/elec_elec-scheds_eecc.pdf) | Posted copy is from 2018, used for season dates only | web page | none |
 | Required rate for solar customers | [CPUC net billing page](https://cpuc.ca.gov/nem) | not yet | not yet | not yet |
 
-Raw files are in `data/raw/`, which is not committed. The exact links and SHA-256 fingerprints are in `scripts/download_exports.py` and `scripts/download_rates.py`. The plan's OpenEI rate database was not needed, because the prices come straight from SDG&E's sheets.
+Raw files are in `data/raw/`, which is not committed. The exact links and SHA-256 fingerprints are in `scripts/download_exports.py`, `scripts/download_rates.py` and `scripts/download_load.py`. The plan's OpenEI rate database was not needed, because the prices come straight from SDG&E's sheets.

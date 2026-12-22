@@ -20,13 +20,19 @@ Every modeling choice and its reason.
 | 2026-12-22 | Weekday 10 a.m. to 2 p.m. is super off-peak in March and April, and on every weekday from May 1, 2026 | SDG&E made the window year-round on May 1, 2026. |
 | 2026-12-22 | Holidays follow SDG&E Electric Rule 1. A Sunday holiday also covers Monday. A Saturday holiday does not move | This list matches the holiday codes in SDG&E's export files for every year from 2026 to 2045. |
 | 2026-12-22 | Non-bypassable charges are public purpose, nuclear decommissioning, competition transition, and wildfire fund with DWR bond | These are the four charges in the state's net billing rules, read from the PG&E and SCE tariffs. SDG&E's own net billing sheet still has to be checked in Phase 3. |
+| 2026-12-22 | The sample home is ResStock home 98825 | It is closest to the median yearly use of 232 owner-occupied houses in the city of San Diego with gas heat, central air, and no pool, solar or electric car. `scripts/choose_home.py` repeats the choice. |
+| 2026-12-22 | The home uses 10,124 kWh a year, about 844 a month. This is a limit of version 1 | SDG&E's typical customer, which covers all home types, uses 400 kWh a month. Results are for a larger home, not an average customer. |
+| 2026-12-22 | ResStock's 2018 hours move to 2026 by whole days, so January 4, 2018 becomes January 1, 2026 | Both are Thursdays, so weekdays stay weekdays. Both daylight saving dates line up too. January 1 to 3, 2018 go to the end of the year. |
+| 2026-12-22 | ResStock times are read as Eastern Standard Time, marking the end of each 15 minutes | ResStock's README says so. |
+| 2026-12-22 | The home's habits already follow daylight saving time | ResStock's guide says both yes and no. In 60 San Diego homes, use moved one hour earlier in standard time right after the March change, so the answer is yes. |
+| 2026-12-22 | The load uses 2018 weather with 2026 prices | It is the weather year ResStock used. A hot spell in the load will not match the same day in the solar data. |
 
 ## Still to decide
 
 | Topic | Phase |
 |---|---|
-| How the load and weather years line up with 2026 | 1 |
-| Daylight saving hours in the load and solar data | 1 |
+| How the solar weather year lines up with 2026 | 1 |
+| Daylight saving hours in the solar data | 1 |
 | Solar system losses, tilt and direction | 1 |
 | Baseline allowance for the home (climate zone, heating type) | 2 |
 | City of San Diego franchise fee: apply it or not, and the current percentage | 2 |

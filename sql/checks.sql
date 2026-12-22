@@ -16,6 +16,13 @@ WITH all_hours AS (
            price_per_kwh IS NULL OR nonbypassable_per_kwh IS NULL,
            price_per_kwh < 0
     FROM import_price_hourly
+    UNION ALL
+    SELECT 'load_hourly',
+           'sample home, ' || year(timestamp_local),
+           timestamp_utc, timestamp_local,
+           kwh_used IS NULL,
+           kwh_used < 0
+    FROM load_hourly
 ),
 counts AS (
     SELECT
@@ -50,6 +57,15 @@ matched AS (
      AND e.vintage = 2026
     GROUP BY i.rate
 ),
+load_matched AS (
+    -- Every hour of home use must find its price, with the same local time.
+    SELECT 'sample home, 2026' AS slice, count(*) AS hours
+    FROM load_hourly AS l
+    JOIN import_price_hourly AS i
+      ON i.timestamp_utc = l.timestamp_utc
+     AND i.timestamp_local = l.timestamp_local
+     AND i.rate = 'TOU-DR1'
+),
 checks AS (
     -- 2026 and 2027 are not leap years, so each has 8,760 hours.
     SELECT table_name, slice, '1. row count' AS check_name,
@@ -72,6 +88,8 @@ checks AS (
     SELECT 'import_price_hourly', slice, '8. price adds up', 0, bad_sums FROM prices
     UNION ALL
     SELECT 'import_price_hourly', slice, '9. joins to export credits', 8760, hours FROM matched
+    UNION ALL
+    SELECT 'load_hourly', slice, '10. joins to prices', 8760, hours FROM load_matched
 )
 SELECT
     table_name,
@@ -81,4 +99,4 @@ SELECT
     actual,
     CASE WHEN expected = actual THEN 'PASS' ELSE 'FAIL' END AS result
 FROM checks
-ORDER BY table_name, slice, check_name;
+ORDER BY table_name, slice, CAST(split_part(check_name, '.', 1) AS INTEGER);

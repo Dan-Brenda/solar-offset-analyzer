@@ -1,10 +1,10 @@
 # Data dictionary
 
-The first five tables have one row per hour. `bill_monthly` has one row per month and scenario. These are planned tables; types and notes are added as each is built. Built so far: `export_credit_hourly` and `import_price_hourly`.
+The first five tables have one row per hour. `bill_monthly` has one row per month and scenario. These are planned tables; types and notes are added as each is built. Built so far: `export_credit_hourly`, `import_price_hourly` and `load_hourly`.
 
 | Table | Columns | Unit |
 |---|---|---|
-| `load_hourly` | timestamp_local, kwh_used | kWh |
+| `load_hourly` | timestamp_utc, timestamp_local, kwh_used | kWh |
 | `solar_hourly` | timestamp_local, kwh_produced (per system size) | kWh |
 | `import_price_hourly` | timestamp_utc, timestamp_local, rate, season, tou_period, price_per_kwh, generation_per_kwh, delivery_per_kwh, nonbypassable_per_kwh | $/kWh |
 | `export_credit_hourly` | timestamp_utc, timestamp_local, vintage, generation_credit_per_kwh, delivery_credit_per_kwh | $/kWh |
@@ -39,6 +39,15 @@ One row per hour of 2026 for each rate. Built by `scripts/download_rates.py`.
 | `generation_per_kwh` | decimal | The part for the energy itself. |
 | `delivery_per_kwh` | decimal | Everything else. Generation plus delivery equals the price. |
 | `nonbypassable_per_kwh` | decimal | The part of delivery that export credits can never pay for. |
+
+## load_hourly
+
+One row per hour of 2026 for the sample home. Built by `scripts/download_load.py`.
+
+| Column | Type | Meaning |
+|---|---|---|
+| `timestamp_utc`, `timestamp_local` | timestamp | Same as in `export_credit_hourly`. |
+| `kwh_used` | decimal | All electricity the home uses in that hour, before any solar. |
 
 ## Rate files in `data/rates/`
 

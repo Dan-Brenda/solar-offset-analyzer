@@ -4,7 +4,7 @@ Most solar calculators guess from your average bill. This one rebuilds the bill 
 
 It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
-**Status:** Phase 1, data in. Export credits and import prices are loaded and checked. No bill results yet.
+**Status:** Phase 1, data in. Export credits, import prices and the sample home's electricity use are loaded and checked. No bill results yet.
 
 ## The seven questions
 
@@ -35,6 +35,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe scripts\check_setup.py
 .\.venv\Scripts\python.exe scripts\download_exports.py
 .\.venv\Scripts\python.exe scripts\download_rates.py
+.\.venv\Scripts\python.exe scripts\download_load.py
 .\.venv\Scripts\python.exe scripts\run_checks.py
 .\.venv\Scripts\python.exe -m pytest
 ```
@@ -48,6 +49,10 @@ The repo and the public app use a modeled sample home only. Real meter data is n
 - PG&E on E-ELEC and SCE on TOU-D-PRIME
 - A user's own Green Button file, run locally
 - A smarter battery rule
+
+## Data credit
+
+Data includes information from the ResStock™ dataset developed by the National Renewable Energy Laboratory (NREL) with funding from the U.S. Department of Energy (DOE). ResStock 2025 Release 1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [doi.org/10.25984/1876417](https://doi.org/10.25984/1876417). Hours were added up and moved from 2018 to 2026.
 
 ## Not advice
 
