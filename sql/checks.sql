@@ -90,24 +90,55 @@ solar_matched AS (
 ),
 bill_sums AS (
     -- Every line on a bill, added up again without the Python code.
-    SELECT rate, month,
+    SELECT scenario, rate, month,
            round(sum(amount), 2) AS line_total,
            sum(quantity) FILTER (
                WHERE line IN ('on_peak', 'off_peak', 'super_off_peak')
            ) AS kwh
     FROM bill_lines
-    WHERE scenario = 'no solar'
-    GROUP BY rate, month
+    GROUP BY scenario, rate, month
 ),
 bills AS (
-    SELECT m.rate || ', no solar' AS slice,
+    SELECT m.rate || ', ' || m.scenario AS slice,
+           m.scenario,
            count(*) AS months,
            count(*) FILTER (WHERE abs(m.total - s.line_total) > 0.001) AS bad_totals,
            round(sum(s.kwh)) AS kwh
     FROM bill_monthly AS m
-    JOIN bill_sums AS s USING (rate, month)
-    WHERE m.scenario = 'no solar'
-    GROUP BY m.rate
+    JOIN bill_sums AS s USING (scenario, rate, month)
+    GROUP BY m.rate, m.scenario
+),
+flow_checks AS (
+    -- Energy must balance every hour, and power cannot go both ways at once.
+    SELECT scenario AS slice,
+           count(*) AS hours,
+           count(*) FILTER (WHERE abs(kwh_used - self_used - imported) > 0.000001) AS bad_use,
+           count(*) FILTER (WHERE abs(kwh_produced - self_used - exported) > 0.000001) AS bad_solar,
+           count(*) FILTER (WHERE imported > 0 AND exported > 0) AS both_ways
+    FROM flows_hourly
+    GROUP BY scenario
+),
+sql_credits AS (
+    -- Work out each month's credits again in SQL, without the Python code.
+    SELECT f.scenario, month(f.timestamp_local) AS month,
+           round(sum(f.exported * e.generation_credit_per_kwh), 2) AS generation,
+           round(sum(f.exported * e.delivery_credit_per_kwh), 2) AS delivery
+    FROM flows_hourly AS f
+    JOIN export_credit_hourly AS e
+      ON e.timestamp_utc = f.timestamp_utc AND e.vintage = 2026
+    GROUP BY ALL
+),
+ledger_checks AS (
+    SELECT l.scenario AS slice,
+           count(*) FILTER (
+               WHERE abs(l.earned - CASE l.kind WHEN 'generation' THEN s.generation
+                                                ELSE s.delivery END) > 0.001
+           ) AS bad_earned,
+           count(*) FILTER (WHERE abs(l.opening + l.earned - l.used - l.closing) > 0.001) AS bad_balance,
+           count(*) FILTER (WHERE l.used > l.charges + 0.001) AS overspent
+    FROM credit_ledger AS l
+    JOIN sql_credits AS s USING (scenario, month)
+    GROUP BY l.scenario
 ),
 checks AS (
     -- 2026 and 2027 are not leap years, so each has 8,760 hours.
@@ -142,9 +173,27 @@ checks AS (
     UNION ALL
     SELECT 'bill_monthly', slice, '14. lines add up to totals', 0, bad_totals FROM bills
     UNION ALL
-    -- The bills must charge for all the power the home used, no more, no less.
+    -- The bills must charge for all the power bought from the grid, no more, no less.
     SELECT 'bill_monthly', slice, '15. all use is billed',
-           (SELECT round(sum(kwh_used)) FROM load_hourly), kwh FROM bills
+           CASE scenario
+               WHEN 'no solar' THEN (SELECT round(sum(kwh_used)) FROM load_hourly)
+               ELSE (SELECT round(sum(imported)) FROM flows_hourly AS f
+                     WHERE f.scenario = bills.scenario)
+           END, kwh FROM bills
+    UNION ALL
+    SELECT 'flows_hourly', slice, '16. row count', 8760, hours FROM flow_checks
+    UNION ALL
+    SELECT 'flows_hourly', slice, '17. use = self-use + imports', 0, bad_use FROM flow_checks
+    UNION ALL
+    SELECT 'flows_hourly', slice, '18. solar = self-use + exports', 0, bad_solar FROM flow_checks
+    UNION ALL
+    SELECT 'flows_hourly', slice, '19. never both ways at once', 0, both_ways FROM flow_checks
+    UNION ALL
+    SELECT 'credit_ledger', slice, '20. credits match SQL', 0, bad_earned FROM ledger_checks
+    UNION ALL
+    SELECT 'credit_ledger', slice, '21. balances add up', 0, bad_balance FROM ledger_checks
+    UNION ALL
+    SELECT 'credit_ledger', slice, '22. never overspent', 0, overspent FROM ledger_checks
 )
 SELECT
     table_name,

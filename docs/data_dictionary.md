@@ -1,6 +1,6 @@
 # Data dictionary
 
-The first five tables have one row per hour. `bill_monthly` has one row per month and scenario. These are planned tables; types and notes are added as each is built. Built so far: `export_credit_hourly`, `import_price_hourly`, `load_hourly`, `solar_hourly`, and the no-solar rows of `bill_lines` and `bill_monthly`.
+The first five tables have one row per hour. `bill_monthly` has one row per month and scenario. These are planned tables; types and notes are added as each is built. Built so far: `export_credit_hourly`, `import_price_hourly`, `load_hourly`, `solar_hourly`, `flows_hourly`, `credit_ledger`, `bill_lines` and `bill_monthly`.
 
 | Table | Columns | Unit |
 |---|---|---|
@@ -8,9 +8,10 @@ The first five tables have one row per hour. `bill_monthly` has one row per mont
 | `solar_hourly` | timestamp_utc, timestamp_local, system_kw, kwh_produced | kWh |
 | `import_price_hourly` | timestamp_utc, timestamp_local, rate, season, tou_period, price_per_kwh, generation_per_kwh, delivery_per_kwh, nonbypassable_per_kwh | $/kWh |
 | `export_credit_hourly` | timestamp_utc, timestamp_local, vintage, generation_credit_per_kwh, delivery_credit_per_kwh | $/kWh |
-| `flows_hourly` | timestamp_local, scenario, self_used, exported, imported, battery_soc | kWh |
+| `flows_hourly` | scenario, timestamp_utc, timestamp_local, kwh_used, kwh_produced, self_used, exported, imported. Phase 5 adds battery_soc | kWh |
+| `credit_ledger` | scenario, month, kind, opening, earned, charges, used, closing | $ |
 | `bill_lines` | scenario, rate, month, line, quantity, unit, price, amount | $ |
-| `bill_monthly` | scenario, rate, month, kwh, energy_charges, baseline_credit, fixed_charges, franchise_fee, total. Phase 3 adds nonbypassable_charges, credits_earned, credits_used, credits_rolled_over | $ |
+| `bill_monthly` | scenario, rate, month, kwh, energy_charges, baseline_credit, fixed_charges, export_credits, franchise_fee, total | $ |
 
 ## export_credit_hourly
 
@@ -62,14 +63,31 @@ One row per hour of 2026 for each system size. Built by `scripts/download_solar.
 
 ## bill_lines and bill_monthly
 
-Built by `scripts/build_baseline.py`. `bill_lines` has one row for each line on each bill, so any total can be traced. `bill_monthly` adds the lines up.
+The no-solar rows are built by `scripts/build_baseline.py` and the solar rows by `scripts/build_solar.py`. `bill_lines` has one row for each line on each bill, so any total can be traced. `bill_monthly` adds the lines up.
 
 | Line | Quantity times price |
 |---|---|
 | `on_peak`, `off_peak`, `super_off_peak` | kWh used in the period, times the period's price |
 | `baseline_credit` | kWh up to 130% of the baseline allowance, times the credit (a negative price) |
 | `base_services_charge` | days in the month, times the daily charge |
+| `generation_credit`, `delivery_credit` | export credits used that month, as money off |
 | `franchise_fee` | the total of the lines above, times 5.78% |
+
+## flows_hourly
+
+One row per hour for each solar scenario. Built by `scripts/build_solar.py`. `kwh_used` = `self_used` + `imported`, and `kwh_produced` = `self_used` + `exported`.
+
+## credit_ledger
+
+One row per month and kind of credit (`generation` or `delivery`). Built by `scripts/build_solar.py`.
+
+| Column | Meaning |
+|---|---|
+| `opening` | Credits saved from earlier months. |
+| `earned` | Credits from this month's exports. |
+| `charges` | Charges this kind of credit is allowed to pay. Leaves out non-bypassable charges. |
+| `used` | The smaller of `opening` + `earned` and `charges`. |
+| `closing` | What carries forward. |
 
 ## Rate files in `data/rates/`
 

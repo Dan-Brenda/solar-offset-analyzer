@@ -19,7 +19,7 @@ Every modeling choice and its reason.
 | 2026-12-22 | Each day uses the rate sheet in effect that day: January 1, April 1, June 1 and August 1, 2026 | Prices changed on each of those dates. SDG&E lists the August 1 sheet as current. |
 | 2026-12-22 | Weekday 10 a.m. to 2 p.m. is super off-peak in March and April, and on every weekday from May 1, 2026 | SDG&E made the window year-round on May 1, 2026. |
 | 2026-12-22 | Holidays follow SDG&E Electric Rule 1. A Sunday holiday also covers Monday. A Saturday holiday does not move | This list matches the holiday codes in SDG&E's export files for every year from 2026 to 2045. |
-| 2026-12-22 | Non-bypassable charges are public purpose, nuclear decommissioning, competition transition, and wildfire fund with DWR bond | These are the four charges in the state's net billing rules, read from the PG&E and SCE tariffs. SDG&E's own net billing sheet still has to be checked in Phase 3. |
+| 2026-12-22 | Non-bypassable charges are public purpose, nuclear decommissioning, competition transition, and wildfire fund with DWR bond | SDG&E's Schedule NBT, Sheets 4 and 5, lists these charges. |
 | 2026-12-22 | The sample home is ResStock home 98825 | It is closest to the median yearly use of 232 owner-occupied houses in the city of San Diego with gas heat, central air, and no pool, solar or electric car. `scripts/choose_home.py` repeats the choice. |
 | 2026-12-22 | The home uses 10,124 kWh a year, about 844 a month. This is a limit of version 1 | SDG&E's typical customer, which covers all home types, uses 400 kWh a month. Results are for a larger home, not an average customer. |
 | 2026-12-22 | ResStock's 2018 hours move to 2026 by whole days, so January 4, 2018 becomes January 1, 2026 | Both are Thursdays, so weekdays stay weekdays. Both daylight saving dates line up too. January 1 to 3, 2018 go to the end of the year. |
@@ -38,11 +38,14 @@ Every modeling choice and its reason.
 | 2026-12-22 | The Base Services Charge is the only fixed charge | SDG&E's current schedules list no other daily charge or minimum bill for this kind of customer. |
 | 2026-12-22 | The California Climate Credit ($49.36, twice a year) is left out | Homes can get it on either rate, so it does not change any comparison. Real bills would be lower by that amount. |
 | 2026-12-22 | Small state and local taxes are left out | They are not in SDG&E's rate schedules. |
+| 2026-12-22 | Home use and solar are matched by the hour | SDG&E's meter records every 15 minutes, but PVWatts is hourly. Spreading each hour of solar evenly over 15-minute home use changes solar used at home by only 7 kWh a year (3,825 against 3,832). |
+| 2026-12-22 | Generation credits pay only generation charges, and delivery credits pay only delivery charges. Neither pays non-bypassable charges or the Base Services Charge | Schedule NBT, Special Condition 3c. |
+| 2026-12-22 | Unused credits carry to the next month. The year starts on January 1 with none | Schedule NBT, Special Conditions 3d and 3f. A real home's year starts when its system is approved. For 5 kW it makes no difference, because no credits are left over. |
+| 2026-12-22 | The city franchise fee is figured after export credits | The schedule applies it to the monthly billing. The order is our reading. If the fee came before credits, the solar bill would be $9.19 a year higher. |
+| 2026-12-22 | No payment for yearly extra power | The home uses more than the 5 kW system makes, so there is none. |
 
 ## Still to decide
 
 | Topic | Phase |
 |---|---|
-| Non-bypassable charges on SDG&E's own net billing sheet | 3 |
-| Netting interval | 3 |
 | Battery size, losses and rule | 5 |

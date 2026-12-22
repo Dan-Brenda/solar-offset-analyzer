@@ -19,6 +19,7 @@ One row per input. Fill in the version and download date when the file is downlo
 | Seasons | [Schedule EECC](https://www.sdge.com/sites/default/files/elec_elec-scheds_eecc.pdf) | Posted copy is from 2018, used for season dates only | web page | none |
 | Baseline allowance, franchise fee, time-of-use hours and seasons now in effect | [Schedule TOU-DR1](https://tariffsprd.sdge.com/view/tariff/?utilId=SDGE&bookId=ELEC&tarfKey=898), Sheets 2, 6 and 9 | Effective September 30, 2026, Advice Letter 4874-E. Prices match the August 1 sheet | read 2026-12-22 | none |
 | EV-TOU-5 franchise fee, and no baseline credit | [Schedule EV-TOU-5](https://tariffsprd.sdge.com/view/tariff/?utilId=SDGE&bookId=ELEC&tarfKey=930), Sheets 2 to 7 | Effective September 30, 2026, Advice Letter 4874-E. Prices match the August 1 sheet | read 2026-12-22 | none |
+| Net billing rules: export credits, non-bypassable charges, rollover | [Schedule NBT](https://tariffsprd.sdge.com/view/tariff/?utilId=SDGE&bookId=ELEC&tarfKey=1064), Sheets 3 to 8 | Sheets effective November 30, 2023 to July 1, 2024 | read 2026-12-22 | none |
 | Miramar on the Coastal and Inland line | [SDG&E weather workpaper](https://www.sdge.com/sites/default/files/regulatory/Chapter_2_WP_Weather_Design_2027_CAP_FINAL.pdf) | 2027 gas cost filing | read 2026-12-22 | none |
 | Required rate for solar customers | [CPUC net billing page](https://www.cpuc.ca.gov/nem) | Lists EV-TOU-5 for SDG&E. Read 2026-12-22 | web page | none |
 

@@ -4,7 +4,7 @@ Most solar calculators guess from your average bill. This one rebuilds the bill 
 
 It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
-**Status:** Phase 2, baseline bill, is built. The no-solar bills are calculated on both rates, and one month matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. Solar bills come next.
+**Status:** Phase 3, solar bill, is built. Questions 1 and 2 are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. The average-bill comparison comes next.
 
 ## The seven questions
 
@@ -16,7 +16,7 @@ It is a Python and SQL model of what solar and a battery change on a home's elec
 6. **Method gap:** How far off is the average-bill shortcut most free calculators use, compared with the interval model?
 7. **Sensitivity:** How much do the answers move with the 2027 export-rate vintage instead of 2026, or with a 5% rate increase?
 
-Answers will go in [docs/findings.md](docs/findings.md), each tied to a query.
+Answers are in [docs/findings.md](docs/findings.md), each tied to a query.
 
 ## How accuracy is handled
 
@@ -38,6 +38,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe scripts\download_load.py
 .\.venv\Scripts\python.exe scripts\download_solar.py
 .\.venv\Scripts\python.exe scripts\build_baseline.py
+.\.venv\Scripts\python.exe scripts\build_solar.py
 .\.venv\Scripts\python.exe scripts\run_checks.py
 .\.venv\Scripts\python.exe -m pytest
 ```
