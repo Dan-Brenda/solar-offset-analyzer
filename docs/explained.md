@@ -2,6 +2,8 @@
 
 *No background in solar, energy or coding needed.*
 
+**Want to click around first?** [Open the app](https://solar-offset-analyzer.streamlit.app). If it is asleep, click the button to wake it up.
+
 ## What it is
 
 Solar panels cost a lot, so people want to know one thing first: **how much will they lower my electric bill?**
@@ -124,7 +126,7 @@ The project is built in steps, like a house.
 | 3. The bill after solar | Adds the panels and works out the new bill | Built |
 | 4. Test the quick guess | Compares the quick guess with the detailed answer for 232 homes, finds out why they differ, and tests a better quick guess | Built |
 | 5. Panel sizes and batteries | Shows how much each added kW of panels saves, what a home battery adds, and which hours matter most | Built |
-| 6. A web page anyone can use | Turns the project into a simple page people can click through | Being built |
+| 6. A web page anyone can use | Turns the project into a simple page people can click through | Built |
 
 ## Why it was built
 

@@ -2,11 +2,13 @@
 
 Most solar calculators guess from your average bill. This one rebuilds the bill hour by hour and shows how far off that guess is.
 
+**[Try the live app](https://solar-offset-analyzer.streamlit.app)** (if it is asleep, click the button to wake it up)
+
 **New to solar or coding? Start with [the project in plain English](docs/explained.md).**
 
 It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego, plus a 232-home comparison, on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
-**Status:** Phase 6, the web app, is being built. All seven questions are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. The app runs on your own computer now, and a public link comes next.
+**Status:** the model and the web app are built. All seven questions are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. Read the short version in the [case study](https://dan-brenda.github.io/solar-offset-analyzer.html).
 
 ## Main finding so far
 
@@ -22,7 +24,7 @@ Savings here are the drop in the whole bill, including the required move to SDG&
 
 ## The app
 
-Pick a system size, add a battery, and see the bill change. It runs the same model as the findings, on the modeled sample home only.
+[Open it here](https://solar-offset-analyzer.streamlit.app). Pick a system size, add a battery, and see the bill change. It runs the same model as the findings, on the modeled sample home only.
 
 ![The app with a 5 kW system: yearly bill before, after, and the drop, with a chart of monthly bills.](docs/app.png)
 
