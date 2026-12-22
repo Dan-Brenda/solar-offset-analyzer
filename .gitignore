@@ -1,0 +1,18 @@
+# Private or bulky data. Real meter data never goes in the repo.
+data/raw/
+data/processed/
+data/personal/
+
+# API keys
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db
