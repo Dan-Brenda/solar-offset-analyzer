@@ -121,6 +121,17 @@ Built by `scripts/build_sizing_battery.py`.
 | `sizing` | system size, with and without a battery | Solar made, bill, savings, `last_kw_saves` (what the last kW added) and `battery_adds` (what the battery added) |
 | `timing_by_hour` | hour of the day | Solar made and its yearly value, used at home and exported, 5 kW with no battery |
 
+## App files in `data/sample/`
+
+Built by `scripts/build_app_data.py`. The public app reads only these and the rate files.
+
+| File | What it holds |
+|---|---|
+| `app_hours.parquet` | One row per hour of 2026: the sample home's use, 5 kW of solar, and 2026 export credits |
+| `app_prices.parquet` | A copy of `import_price_hourly` |
+| `app_homes.csv` | One row per modeled home: yearly use, shortcut savings, model savings, and what a battery adds |
+| `app_sizes.csv` | Savings by system size, within SDG&E's size limit |
+
 ## Rate files in `data/rates/`
 
 Copied from SDG&E's rate sheets. `sdge_energy_rates_2026.csv` has every price part per kWh. `sdge_daily_charges_2026.csv` has the Base Services Charge per day and the baseline credit per kWh. `calculator_assumptions.csv` has the public calculators' settings; a blank price means the home's own average price.

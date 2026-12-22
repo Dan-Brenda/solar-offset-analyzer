@@ -124,7 +124,7 @@ The project is built in steps, like a house.
 | 3. The bill after solar | Adds the panels and works out the new bill | Built |
 | 4. Test the quick guess | Compares the quick guess with the detailed answer for 232 homes, finds out why they differ, and tests a better quick guess | Built |
 | 5. Panel sizes and batteries | Shows how much each added kW of panels saves, what a home battery adds, and which hours matter most | Built |
-| 6. A web page anyone can use | Will turn the project into a simple page people can click through | Next |
+| 6. A web page anyone can use | Turns the project into a simple page people can click through | Being built |
 
 ## Why it was built
 

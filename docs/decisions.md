@@ -63,7 +63,10 @@ Every modeling choice and its reason.
 | 2026-12-22 | The battery starts January 1 empty. Energy left at 9 p.m. stays in it for the next day | A full battery on day one would add free energy. |
 | 2026-12-22 | Battery cost, wear, idle power use and outage backup are left out | The project covers bill effects only. |
 | 2026-12-22 | The battery is also run on all 232 homes | Phase 4 showed that one home can mislead. The sample home gets more from a battery than most. |
+| 2026-12-22 | The app runs the real model live, from small files in the repo | It cannot drift from the findings, and it needs no API keys. A test checks that they match. |
+| 2026-12-22 | The app offers 1 to 8 kW | Larger sizes are over SDG&E's limit for this home. |
+| 2026-12-22 | The app has no upload button | A public page should never receive someone's real meter data. |
 
 ## Still to decide
 
-Nothing open for Phases 0 to 5.
+Nothing open for Phases 0 to 6.

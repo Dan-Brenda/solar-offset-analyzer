@@ -6,7 +6,7 @@ Most solar calculators guess from your average bill. This one rebuilds the bill 
 
 It is a Python and SQL model of what solar and a battery change on a home's electric bill under California's Net Billing Tariff (often called NEM 3.0). Version 1 covers one modeled sample home in San Diego, plus a 232-home comparison, on SDG&E rates: TOU-DR1 as the likely rate before solar and EV-TOU-5, the required rate with solar.
 
-**Status:** Phase 5, sizing and battery, is built. All seven questions are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. A web app comes next.
+**Status:** Phase 6, the web app, is being built. All seven questions are answered in [docs/findings.md](docs/findings.md). One month's no-solar bill matches a [hand calculation in Excel](docs/hand_check_july.xlsx) to the cent. The app runs on your own computer now, and a public link comes next.
 
 ## Main finding so far
 
@@ -19,6 +19,22 @@ It is a Python and SQL model of what solar and a battery change on a home's elec
 **A better quick guess:** adding one number from the bill, yearly kWh, put 89% of homes within 10% of the model, against 27% for the shortcut. That was tested on 116 homes the new guess had not seen. It fits these modeled homes only. [Details](docs/findings.md#a-better-quick-guess).
 
 Savings here are the drop in the whole bill, including the required move to SDG&E's solar rate. [Why we show this number](docs/findings.md#which-number-to-show-and-why).
+
+## The app
+
+Pick a system size, add a battery, and see the bill change. It runs the same model as the findings, on the modeled sample home only.
+
+![The app with a 5 kW system: yearly bill before, after, and the drop, with a chart of monthly bills.](docs/app.png)
+
+![The app's average July day with a battery. The battery covers much of the home's use from 4 to 9 p.m.](docs/app_battery_day.png)
+
+To run it from a copy of this repo, no API keys or downloads are needed:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app\streamlit_app.py
+```
 
 ## Sizes, batteries and timing
 
@@ -49,7 +65,7 @@ Answers are in [docs/findings.md](docs/findings.md), each tied to a query.
 - Energy must balance every hour.
 - Every modeling choice and its reason is in [docs/decisions.md](docs/decisions.md).
 
-## Run it (Windows PowerShell)
+## Rebuild everything (Windows PowerShell)
 
 ```powershell
 py -m venv .venv
@@ -67,6 +83,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe scripts\build_sizing_battery.py
 .\.venv\Scripts\python.exe scripts\download_homes.py
 .\.venv\Scripts\python.exe scripts\build_many_homes.py
+.\.venv\Scripts\python.exe scripts\build_app_data.py
 .\.venv\Scripts\python.exe scripts\run_checks.py
 .\.venv\Scripts\python.exe -m pytest
 ```
